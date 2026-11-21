@@ -38,6 +38,7 @@ class Settings:
     policy_alt_threshold: float
     generation_articles: int
     llm_cache: bool
+    grounding_check: bool
 
     @property
     def has_api_key(self) -> bool:
@@ -73,4 +74,5 @@ def load_settings(env_file: Path | None = None) -> Settings:
         policy_alt_threshold=float(os.getenv("POLICY_ALT_THRESHOLD", "0.20")),
         generation_articles=int(os.getenv("GENERATION_ARTICLES", "3")),
         llm_cache=os.getenv("LLM_CACHE", "1").strip().lower() not in ("0", "false", "no", "off"),
+        grounding_check=os.getenv("GROUNDING_CHECK", "1").strip().lower() not in ("0", "false", "no", "off"),
     )

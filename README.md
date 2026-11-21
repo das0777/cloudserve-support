@@ -5,9 +5,10 @@ Classifies incoming support tickets, answers the ones CloudServe's own documenta
 logged.
 
 > Status: **environment (B-01), ingest (B-02), evaluation harness (B-05), chunking and
-> retrieval (B-03, B-04), classifier (B-06), routing (B-07), answer generation (B-08) done**.
-> Validation (B-09) is still a stub. Without an API key in `.env`, tickets routed to answer
-> automatically escalate with "provider no_key"; the run still completes. See
+> retrieval (B-03, B-04), classifier (B-06), routing (B-07), answer generation (B-08) and
+> validation (B-09) done**: every step of the pipeline is in place. Without an API key in
+> `.env`, tickets routed to answer automatically escalate with "provider no_key"; the run
+> still completes. See
 > `docs/Sprint_Plan_v1_draft.md`.
 
 ## Run the evaluation

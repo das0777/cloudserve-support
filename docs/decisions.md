@@ -160,5 +160,26 @@ by ID; ID and version logged on every answered or attempted ticket).
 - **Cache**: successful responses cached on disk by hash of prompt ID, version, model,
   messages and max_tokens (`LLM_CACHE=1`); failures never cached. Each decision logs fresh
   calls and cache hits (NFR-07).
-- Not yet measured against a real model: no API key configured. Validation (B-09) is still
-  a stub, so answers are not yet checked for private data, forbidden claims or grounding.
+- Not yet measured against a real model: no API key configured.
+
+## D-13 Validation: two code checks plus a model grounding check, fail closed (provisional)
+`cloudserve/validate.py`; every generated answer gets all three checks, each logged with its
+result and detail even when it passes (T-19). Any failure blocks the answer and escalates it.
+- **private_data** (code): email, phone, Luhn-valid card number, keys/tokens (sk-/pk-, AKIA,
+  GitHub tokens, Bearer, JWT, 32+ hex), IPv4, any `CUST-` ID other than the ticket's own, and
+  any of the 388 development-set customer names other than the ticket's own. Values that
+  appear verbatim in the supplied passages are allowed.
+- **forbidden_claims** (code): the three `must_not_claim` items on all 200 past resolutions
+  (refund issued; fixed on our side; a specific fix date), as patterns. Tuned so that the 200
+  reference replies and all 29 articles pass: DOC-BILL-002's "The credit was applied to the
+  next invoice" is a cause, not a claim; "resolved by restarting" is allowed, "resolved by our
+  engineers" is not.
+- **grounding** (model, `prompts/PR-B5_grounding_v1.0.md`): the answer is split into sentences
+  by code; the model returns one verdict per sentence; any `unsupported` blocks. Unusable
+  output gets one corrective retry; still unusable, or provider failure → blocked.
+  `GROUNDING_CHECK=0` turns it off (logged as disabled).
+- Only the model-written text is checked; the source list and notice are code-added.
+- A blocked draft goes into the handoff for the agent, except when private data was found.
+- If the validator itself can't run, the answer is blocked.
+- Not yet measured with a real model: the PR-B5 seeded catch-rate / false-block test (20 drafts)
+  needs the API key. Same-model-family judge is a known weakness (Prompt Library PR-B5).

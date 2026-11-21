@@ -1,12 +1,13 @@
 """The pipeline: one Ticket in, one Decision out.
 
 Built up one component at a time; the Decision shape stays the same, so the harness never
-changes. Done so far: classify, retrieve, route, generate. Still stubbed: validate (B-09), so
-generated answers are not yet checked for private data, forbidden claims or grounding.
+changes. Every step is in place: classify, retrieve, route, generate, validate.
 
 A ticket routed to answer automatically is answered only if generation succeeds; if the model
 says it can't answer, returns unusable output, cites something it wasn't given, or the
-provider fails, the ticket escalates with that reason.
+provider fails, the ticket escalates with that reason. A generated answer is released only if
+it passes every validation check (private data, forbidden claims, grounding); a blocked answer
+escalates, and the checks are logged either way.
 """
 from __future__ import annotations
 
@@ -18,6 +19,7 @@ from cloudserve.generate import GenerationResult, Generator
 from cloudserve.ingest import IngestFailure, Ticket
 from cloudserve.retrieval import RetrievalError, Retriever
 from cloudserve.routing import AUTO_RESPOND, ESCALATE, route, thresholds
+from cloudserve.validate import Check, ValidationResult, Validator
 
 
 @dataclass
@@ -74,10 +76,11 @@ def escalation_for_error(ticket_id: str, channel: str, exc: Exception) -> Decisi
 class Pipeline:
     """Runs every step for one ticket. Steps are swapped in as they are built."""
 
-    VERSION = "0.5-generate"
+    VERSION = "1.0"
 
     def __init__(self, settings: Settings, retriever: Retriever | None = None,
-                 classifier: Classifier | None = None, generator: Generator | None = None):
+                 classifier: Classifier | None = None, generator: Generator | None = None,
+                 validator: Validator | None = None):
         self.settings = settings
         self._retriever = retriever
         self._retriever_error: str | None = None
@@ -85,6 +88,8 @@ class Pipeline:
         self._classifier_error: str | None = None
         self._generator = generator
         self._generator_error: str | None = None
+        self._validator = validator
+        self._validator_error: str | None = None
 
     # Components are built once on first use. If one can't be built, every ticket escalates
     # with that reason instead of the run failing (FR-12).
@@ -117,6 +122,17 @@ class Pipeline:
                 self._generator_error = f"{type(e).__name__}: {e}"
         return self._generator
 
+    @property
+    def validator(self) -> Validator | None:
+        if self._validator is None and self._validator_error is None:
+            try:
+                g = self._generator
+                self._validator = Validator(self.settings, llm=g.llm if g else None,
+                                            cache=g.cache if g else None)
+            except (OSError, ValueError, KeyError) as e:
+                self._validator_error = f"{type(e).__name__}: {e}"
+        return self._validator
+
     def components(self) -> dict:
         c = {"pipeline": self.VERSION}
         r, k = self._retriever, self._classifier
@@ -131,19 +147,35 @@ class Pipeline:
         c["generator"] = ({"prompt": g.prompt_ref, "model": self.settings.model_name,
                            "articles": self.settings.generation_articles}
                           if g is not None else None)
-        c["validator"] = "stub"
+        v = self._validator
+        c["validator"] = ({"version": v.VERSION, "grounding_prompt": v.prompt_ref,
+                           "grounding_check": self.settings.grounding_check}
+                          if v is not None else None)
         return c
 
-    def _generate(self, ticket: Ticket, passages: list) -> GenerationResult:
+    def _generate(self, ticket: Ticket, passages: list) -> tuple[GenerationResult, list]:
         gen = self.generator
         if gen is None:
             return GenerationResult("provider_error", error_kind="generator_unavailable",
-                                    detail=self._generator_error or "")
+                                    detail=self._generator_error or ""), []
         try:
-            return gen.generate(ticket, gen.supply(passages, self.retriever))
+            chunks = gen.supply(passages, self.retriever)
+            return gen.generate(ticket, chunks), chunks
         except Exception as e:   # a generator bug must not stop the run
             return GenerationResult("provider_error", error_kind="generator_error",
-                                    detail=f"{type(e).__name__}: {e}", prompt=gen.prompt_ref)
+                                    detail=f"{type(e).__name__}: {e}", prompt=gen.prompt_ref), []
+
+    def _validate(self, answer: str, chunks: list, ticket: Ticket) -> ValidationResult:
+        """Fail closed: if the validator can't run, the answer is blocked."""
+        v = self.validator
+        if v is None:
+            return ValidationResult([Check("validator", False,
+                                           f"validator unavailable ({self._validator_error})")])
+        try:
+            return v.validate(answer, chunks, ticket)
+        except Exception as e:
+            return ValidationResult([Check("validator", False,
+                                           f"validator error ({type(e).__name__}: {e})")])
 
     def _classify(self, ticket: Ticket, degraded: list, uncertainty: list) -> Classification:
         clf = self.classifier
@@ -183,10 +215,23 @@ class Pipeline:
             uncertainty.append(f"Intent unclear: {cls.fallback_reason}.")
         passages = self._retrieve(ticket, degraded, uncertainty)
         rd = route(cls, passages, self.settings, ticket.text)
-        action, reason, gen = rd.action, rd.reason, None
+        action, reason, gen, val, draft = rd.action, rd.reason, None, None, None
         if rd.action == AUTO_RESPOND:
-            gen = self._generate(ticket, passages)
-            if not gen.ok:
+            gen, chunks = self._generate(ticket, passages)
+            if gen.ok:
+                val = self._validate(gen.answer, chunks, ticket)
+                if not val.passed:
+                    action = ESCALATE
+                    failed = val.failed
+                    reason = ("Escalated: the drafted answer was blocked by the "
+                              f"{', '.join(n.replace('_', ' ') for n in failed)} check"
+                              f"{'s' if len(failed) > 1 else ''}.")
+                    uncertainty += [f"Blocked by {c.name}: {c.detail}." for c in val.checks
+                                    if not c.passed]
+                    # A blocked draft still helps the agent, unless it leaked private data.
+                    if "private_data" not in failed and "validator" not in failed:
+                        draft = gen.answer
+            else:
                 action = ESCALATE
                 reason = _GEN_REASON.get(gen.status, "Escalated: the answer step failed.")
                 if gen.status == "provider_error":
@@ -211,7 +256,11 @@ class Pipeline:
             retrieved=[p.log_dict() for p in passages],
             citations=gen.cited_docs if auto else [],
             answer=gen.answer if auto else None,
-            generation=gen.log_dict() if gen else None,
+            generation=(gen.log_dict() | ({"validation_calls": val.calls,
+                                           "validation_cached": val.cached} if val else {})
+                        if gen else None),
+            guardrails=[c.to_dict() for c in val.checks] if val else [],
+            blocked=bool(val and not val.passed),
             channel=ticket.channel,
             ingest_issues=list(ticket.issues),
             degraded="; ".join(degraded) or None,
@@ -224,7 +273,7 @@ class Pipeline:
                 "urgency": {"predicted": cls.urgency, "confidence": cls.urgency_confidence},
                 "articles": [{"doc_id": p.doc_id, "title": p.title, "score": p.score}
                              for p in passages] or "none found",
-                "draft_reply": None,
+                "draft_reply": draft,
                 "uncertainty": " ".join(uncertainty) or "none"},
             components=self.components(),
         )

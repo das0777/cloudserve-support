@@ -50,3 +50,17 @@ class ResponseCache:
             tmp.replace(path)
         except OSError:
             pass   # a cache that can't be written must never stop the run
+
+
+def cached_complete(llm, cache: ResponseCache, prompt, model_name: str, system: str,
+                    user: str) -> tuple[str, bool]:
+    """One model call through the cache. Returns (text, served_from_cache). Raises LLMError
+    from the client on failure; failures are not cached."""
+    key = ResponseCache.key(prompt=prompt.id, version=prompt.version, model=model_name,
+                            system=system, user=user, max_tokens=prompt.max_tokens)
+    hit = cache.get(key)
+    if hit is not None:
+        return hit["text"], True
+    resp = llm.complete(system, user, max_tokens=prompt.max_tokens)
+    cache.put(key, {"text": resp.text, "model": resp.model})
+    return resp.text, False

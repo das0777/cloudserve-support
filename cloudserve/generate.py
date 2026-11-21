@@ -24,7 +24,7 @@ from dataclasses import asdict, dataclass, field
 from pydantic import BaseModel, Field, ValidationError
 
 from cloudserve import prompts
-from cloudserve.cache import ResponseCache
+from cloudserve.cache import ResponseCache, cached_complete
 from cloudserve.config import Settings
 from cloudserve.ingest import Ticket
 from cloudserve.llm import LLMClient, LLMError
@@ -130,20 +130,13 @@ class Generator:
                                   passages=block)
 
     def _ask(self, system: str, user: str, result: GenerationResult) -> str:
-        key = ResponseCache.key(prompt=self.prompt.id, version=self.prompt.version,
-                                model=self.settings.model_name, system=system, user=user,
-                                max_tokens=self.prompt.max_tokens)
-        hit = self.cache.get(key)
+        text, from_cache = cached_complete(self.llm, self.cache, self.prompt,
+                                           self.settings.model_name, system, user)
         result.attempts += 1
-        if hit is not None:
-            result.cached += 1
-            result.model = hit.get("model")
-            return hit["text"]
-        resp = self.llm.complete(system, user, max_tokens=self.prompt.max_tokens)
-        result.calls += 1
-        result.model = resp.model
-        self.cache.put(key, {"text": resp.text, "model": resp.model})
-        return resp.text
+        result.cached += from_cache
+        result.calls += not from_cache
+        result.model = self.settings.model_name
+        return text
 
     def generate(self, ticket: Ticket, chunks: list) -> GenerationResult:
         supplied = {c.chunk_id: c for c in chunks}

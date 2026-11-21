@@ -216,6 +216,26 @@ def _cite_first_supplied(system, user):
     return json.dumps(answer(f"Follow the steps in the article [{cid}].", (cid,)))
 
 
+def grounding_reply(verdict="supported"):
+    """Answers PR-B5 calls: one verdict per numbered draft sentence."""
+    import re
+    def reply(system, user):
+        n = len(re.findall(r"^\d+\. ", user.split("Draft sentences:", 1)[1], re.M))
+        return json.dumps([{"n": i, "verdict": verdict, "passage_id": None}
+                           for i in range(1, n + 1)])
+    return reply
+
+
+def by_prompt(answer_reply, grounding=None):
+    """Route fake calls by which prompt is speaking."""
+    grounding = grounding or grounding_reply()
+    def reply(system, user):
+        r = grounding if "check whether each sentence" in system else answer_reply
+        r = r(system, user) if callable(r) else r
+        return r if isinstance(r, str) else json.dumps(r)
+    return reply
+
+
 def _pipeline(tmp_path, retriever, *replies):
     s = load_settings()
     g = Generator(s, llm=FakeLLM(*replies), cache=ResponseCache(tmp_path / "c"))
@@ -223,7 +243,7 @@ def _pipeline(tmp_path, retriever, *replies):
 
 
 def test_pipeline_answered_ticket(tmp_path, retriever):
-    d = _pipeline(tmp_path, retriever, _cite_first_supplied).process(ticket())
+    d = _pipeline(tmp_path, retriever, by_prompt(_cite_first_supplied)).process(ticket())
     assert d.action == "auto_respond" and d.answer.endswith(AUTOMATION_NOTICE)
     assert d.citations == ["DOC-API-003"] and d.handoff is None
     assert d.generation["status"] == "answered" and d.generation["prompt"] == "PR-B3 v1.0"
@@ -245,7 +265,7 @@ def test_pipeline_provider_down_escalates_degraded(tmp_path, retriever):
 
 def test_harness_with_fake_model_reports_fcr(tmp_path, retriever):
     from evaluation import harness
-    p = _pipeline(tmp_path, retriever, _cite_first_supplied)
+    p = _pipeline(tmp_path, retriever, by_prompt(_cite_first_supplied))
     m = harness.run(DATA_DIR / "validation_tickets.json", tmp_path / "out", quiet=True, pipeline=p)
     assert m["business"]["first_contact_resolution"] > 0
     assert m["technical"]["citation_accuracy"] is not None

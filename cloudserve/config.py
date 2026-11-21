@@ -34,6 +34,8 @@ class Settings:
     retrieval_min_score: float
     chunk_strategy: str
     intent_floor: float
+    route_min_retrieval_score: float
+    policy_alt_threshold: float
 
     @property
     def has_api_key(self) -> bool:
@@ -65,4 +67,6 @@ def load_settings(env_file: Path | None = None) -> Settings:
         retrieval_min_score=float(os.getenv("RETRIEVAL_MIN_SCORE", "0.30")),
         chunk_strategy=os.getenv("CHUNK_STRATEGY", "section"),
         intent_floor=float(os.getenv("INTENT_FLOOR", "0.30")),
+        route_min_retrieval_score=float(os.getenv("ROUTE_MIN_RETRIEVAL_SCORE", "0.30")),
+        policy_alt_threshold=float(os.getenv("POLICY_ALT_THRESHOLD", "0.20")),
     )

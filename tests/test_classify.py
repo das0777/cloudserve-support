@@ -124,9 +124,16 @@ def _ticket(body):
 def test_pipeline_records_classification(clf):
     d = Pipeline(clf.settings, classifier=clf).process(_ticket("our webhooks are not being delivered"))
     assert d.intent == "webhook_issue" and d.intent_confidence > 0.5
-    assert d.handoff["intent"]["predicted"] == "webhook_issue"
-    assert d.handoff["urgency"]["predicted"] in URGENCIES
+    assert d.urgency in URGENCIES and len(d.intent_alternatives) == K.N_ALTERNATIVES
     assert d.components["classifier"]["model"] == clf.model_id
+
+
+def test_escalation_handoff_carries_classification(clf):
+    d = Pipeline(clf.settings, classifier=clf).process(
+        _ticket("someone logged into our account from another country, we did not do this"))
+    assert d.action == "escalate"
+    assert d.handoff["intent"]["predicted"] == "security_incident"
+    assert d.handoff["urgency"]["predicted"] in URGENCIES
 
 
 def test_classifier_failure_escalates_with_reason(clf):

@@ -440,7 +440,7 @@ Respond with only: {"supported": true or false, "reason": "one short sentence"}
 | FR-01 | ✓ | — (code) | T-01, T-02 | — |
 | FR-02 | ✓ | PR-B1 (baseline only) | T-03–T-05 | Classifier choice to confirm |
 | FR-03 | ✓ | PR-B2 (optional) | T-06–T-08 | Chunking + threshold open (PRD §9) |
-| FR-04 | ✓ | — (code) | T-09, T-10 | Extension to data residency / billing disputes open |
+| FR-04 | ✓ | — (code) | T-09, T-10 | Extended to data residency and billing disputes (owner decision, D-11) |
 | FR-05 | ✓ | — (code) | T-11, T-12 | Thresholds set in week 2 day 3 |
 | FR-06 | ✓ | PR-B3 | T-13–T-15 | — |
 | FR-07 | ✓ | PR-B5 + code checks | T-16–T-19 | Grounding catch rate unknown until seeded test |

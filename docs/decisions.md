@@ -84,3 +84,62 @@ cross-validation no development ticket scores below 0.40, so at 0.30 the floor o
 text with no usable content. Floors of 0.60 / 0.80 / 0.90 would send 2.6% / 7.6% / 19.4% of
 tickets to fallback. The FR-05 confidence threshold for answering automatically is a separate
 setting (B-07).
+
+## D-10 Routing: policy rules, then two thresholds (thresholds provisional, owner to confirm)
+`cloudserve/routing.py`, as specified in FR-04/FR-05: intent fallback → never-automate intent
+→ never-automate alternative ≥ 0.20 → no documentation → confidence < `CONFIDENCE_THRESHOLD`
+→ best passage < `ROUTE_MIN_RETRIEVAL_SCORE` → answer automatically. Pure function, no
+model call; same input gives the same action and reason (T-11).
+
+Provisional values: confidence 0.80, retrieval score 0.30, policy alternative 0.20. Sweep
+(T-12): `docs/routing_sweep.md`, made with `python -m evaluation.routing_study` using
+out-of-fold intent scores on the 500 development tickets.
+
+Measured facts for the owner:
+- Must-not violations: 0 at every threshold pair in the sweep, and 0 on validation.
+- After the policy rules, the unsafe share of automatic routes stays at 21–29% at every
+  threshold pair; raising thresholds mainly removes correct automatic routes (at retrieval
+  0.30: confidence 0.50 → 308 right / 102 unsafe; 0.80 → 285 / 99; 0.95 → 220 / 79).
+  A learned "answerable" or "route" model on the embeddings did no better (prototype, not kept).
+- Cause: identical development text carries conflicting `expected_route` labels in 35 of 78
+  repeated bodies (`answerable_from_docs` 41 / 78), while `intent` and
+  `must_not_auto_respond` never conflict. Routing accuracy ceiling for any text-only router:
+  88.8% on development.
+- All 15 development tickets labelled escalate although answerable and not must-not are
+  high urgency; urgency is predicted at ~50% (D-08), so no urgency rule was added.
+- Validation (0.80 / 0.30, before D-11): routing accuracy 77.5% (seen 85.5%, novel 50.0%); 66 routed
+  automatically, 18 of them labelled escalate (17 labelled unanswerable, 1 high urgency),
+  0 missed. Fluent 83.6% vs non-fluent 57.9% routing accuracy (n = 61 / 19).
+- 4 of those 18 are in the categories PRD FR-04 left open: data residency (VAL-0026, -0037,
+  -0066) and a billing dispute (VAL-0072).
+- In the design, the next safeguard for unanswerable tickets is generation (PR-B3
+  `can_answer=false` escalates, T-14) and the grounding check (B-09).
+
+## D-11 Data residency and billing disputes always go to a person (owner decision 2026-11-21)
+Extends FR-04 beyond the four intents the labels mark `must_not_auto_respond`.
+- **Data residency**: the `data_residency` intent joins the policy set, both as the predicted
+  intent and as an alternative ≥ 0.20 (`routing.POLICY_INTENTS`).
+- **Billing disputes**: there is no dispute intent; disputes sit inside `billing_query` among
+  routine invoice questions. A billing or quota ticket escalates when its wording disputes a
+  charge (`routing.DISPUTE_PATTERN`: charges for something not used, refund, dispute,
+  overcharged, charged twice, not authorised…). Routine questions ("invoice higher than
+  usual", "billing period") still answer automatically. On the supplied data the pattern
+  matches only the "charges for a service we do not use" tickets.
+
+Measured effect, for the owner's write-up (thresholds 0.80 / 0.30):
+
+| | Before | After |
+|---|---|---|
+| Validation: unsafe automatic routes | 18 | 14 |
+| Validation: missed automatic answers | 0 | 9 |
+| Validation: routing accuracy | 77.5% | 71.3% |
+| Validation: escalation rate (target ≤ 30%) | 17.5% | 33.8% |
+| Validation: routing accuracy seen / novel | 85.5% / 50.0% | 74.2% / 61.1% |
+| Validation: routing accuracy fluent / non-fluent | 83.6% / 57.9% | 73.8% / 63.2% |
+| Development sweep: right / unsafe automatic routes | 285 / 99 | 255 / 89 |
+
+The labels disagree with the policy on most of the affected tickets: 21 of 29 development
+and 3 of 6 validation data-residency tickets are labelled `auto_respond`, as are 9 of 11
+development and 6 of 7 validation tickets matching the dispute wording. The labelled
+`must_not` metric is unchanged (0); the policy escalations count as missed answers against
+the labels. Sweep table regenerated: `docs/routing_sweep.md`.

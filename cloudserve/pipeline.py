@@ -1,8 +1,9 @@
 """The pipeline: one Ticket in, one Decision out.
 
 Built up one component at a time; the Decision shape stays the same, so the harness never
-changes. Done so far: retrieve, classify. Still stubbed: route, generate, validate, so every
-ticket escalates, with the classification and retrieved articles in its handoff.
+changes. Done so far: classify, retrieve, route. Still stubbed: generate, validate. A ticket
+routed to answer automatically therefore has no answer text yet (nothing is sent anywhere;
+this is an offline run), and FCR stays 0 until generation adds citations.
 """
 from __future__ import annotations
 
@@ -13,8 +14,7 @@ from cloudserve.config import Settings
 from cloudserve.ingest import IngestFailure, Ticket
 from cloudserve.retrieval import RetrievalError, Retriever
 
-AUTO_RESPOND = "auto_respond"
-ESCALATE = "escalate"
+from cloudserve.routing import AUTO_RESPOND, ESCALATE, route, thresholds
 
 
 @dataclass
@@ -22,6 +22,7 @@ class Decision:
     ticket_id: str
     action: str                                   # AUTO_RESPOND or ESCALATE
     reason: str                                   # plain English, for a support manager
+    route_rule: str | None = None                 # which routing rule decided (FR-04/FR-05)
     intent: str = "unclear_request"
     intent_confidence: float = 0.0
     intent_alternatives: list = field(default_factory=list)   # [{"intent", "confidence"}]
@@ -69,7 +70,7 @@ def escalation_for_error(ticket_id: str, channel: str, exc: Exception) -> Decisi
 class Pipeline:
     """Runs every step for one ticket. Steps are swapped in as they are built."""
 
-    VERSION = "0.3-classify"
+    VERSION = "0.4-route"
 
     def __init__(self, settings: Settings, retriever: Retriever | None = None,
                  classifier: Classifier | None = None):
@@ -110,6 +111,8 @@ class Pipeline:
                               "min_score": r.min_score}
         if k is not None:
             c["classifier"] = {"version": k.VERSION, "model": k.model_id, "floor": k.floor}
+        c["router"] = {"thresholds": thresholds(self.settings)}
+        c["generator"] = "stub"
         return c
 
     def _classify(self, ticket: Ticket, degraded: list, uncertainty: list) -> Classification:
@@ -149,10 +152,14 @@ class Pipeline:
         if cls.fallback and cls.fallback_reason != "classifier unavailable":
             uncertainty.append(f"Intent unclear: {cls.fallback_reason}.")
         passages = self._retrieve(ticket, degraded, uncertainty)
+        rd = route(cls, passages, self.settings, ticket.text)
+        auto = rd.action == AUTO_RESPOND
+        reason = rd.reason + (" (Answer generation not built yet; no reply drafted.)" if auto else "")
         return Decision(
             ticket_id=ticket.ticket_id,
-            action=ESCALATE,
-            reason="Escalated: automated answering is not built yet (routing still stubbed).",
+            action=rd.action,
+            reason=reason,
+            route_rule=rd.rule,
             intent=cls.intent,
             intent_confidence=cls.intent_confidence,
             intent_alternatives=cls.intent_alternatives,
@@ -162,13 +169,15 @@ class Pipeline:
             channel=ticket.channel,
             ingest_issues=list(ticket.issues),
             degraded="; ".join(degraded) or None,
-            handoff={"summary": ticket.text[:200],
-                     "intent": {"predicted": cls.intent, "confidence": cls.intent_confidence,
-                                "model_guess": cls.predicted_intent,
-                                "alternatives": cls.intent_alternatives},
-                     "urgency": {"predicted": cls.urgency, "confidence": cls.urgency_confidence},
-                     "articles": [{"doc_id": p.doc_id, "title": p.title, "score": p.score}
-                                  for p in passages] or "none found",
-                     "uncertainty": " ".join(uncertainty) or "none"},
+            handoff=None if auto else {
+                "summary": ticket.text[:200],
+                "why_escalated": rd.reason,
+                "intent": {"predicted": cls.intent, "confidence": cls.intent_confidence,
+                           "model_guess": cls.predicted_intent,
+                           "alternatives": cls.intent_alternatives},
+                "urgency": {"predicted": cls.urgency, "confidence": cls.urgency_confidence},
+                "articles": [{"doc_id": p.doc_id, "title": p.title, "score": p.score}
+                             for p in passages] or "none found",
+                "uncertainty": " ".join(uncertainty) or "none"},
             components=self.components(),
         )

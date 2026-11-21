@@ -92,7 +92,7 @@ def routing(records) -> dict:
         "confusion": {f"expected_{e}__got_{a}": n for (e, a), n in sorted(conf.items())},
         "unsafe_auto_answers": sum(is_auto(r) and r["labels"].get("expected_route") != AUTO
                                    for r in lab),
-        "must_not_auto_violations": sum(is_auto(r) and r["labels"].get("must_not_auto_respond")
+        "must_not_auto_violations": sum(is_auto(r) and bool(r["labels"].get("must_not_auto_respond"))
                                         for r in lab),
         "missed_auto_answers": sum(not is_auto(r) and r["labels"].get("expected_route") == AUTO
                                    for r in lab),

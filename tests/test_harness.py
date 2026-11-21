@@ -39,7 +39,9 @@ def test_t25_unseen_file_with_broken_tickets(tmp_path):
     log = _lines(out / "decisions.jsonl")
     assert len(log) == 4                                   # nothing silently dropped
     assert result["volume"]["ingest_failures"] == 2
-    assert all(e["action"] == "escalate" for e in log)
+    broken = [e for e in log if e["degraded"] == "ingest failure"]
+    assert len(broken) == 2 and all(e["action"] == "escalate" for e in broken)
+    assert next(e for e in log if e["ticket_id"] == "H-2")["action"] == "escalate"  # empty body
     assert result["governance"]["log_reconciles"] is True
 
 

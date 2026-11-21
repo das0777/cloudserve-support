@@ -108,12 +108,11 @@ def _ticket(body):
     return t
 
 
-def test_pipeline_logs_retrieved_articles_in_decision_and_handoff(retriever):
+def test_pipeline_logs_retrieved_articles_in_decision(retriever):
     d = Pipeline(retriever.settings, retriever=retriever).process(
         _ticket("webhooks are not being delivered to our endpoint"))
     assert d.retrieved and d.retrieved[0]["doc_id"] == "DOC-API-003"
     assert set(d.retrieved[0]) == {"doc_id", "chunk_id", "score"}
-    assert d.handoff["articles"][0]["doc_id"] == "DOC-API-003"
     assert d.components["retriever"]["strategy"] == "section"
 
 

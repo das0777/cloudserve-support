@@ -116,3 +116,9 @@ def test_splits_and_segments():
     out = M.compute_all(rs, 3)
     assert (out["splits"]["seen_in_development"]["n"], out["splits"]["novel"]["n"]) == (1, 2)
     assert out["segments"]["language_fluency"]["non_fluent"]["n"] == 1
+
+
+def test_auto_answer_with_labels_missing_must_not_does_not_crash():
+    r = rec("auto_respond", expected_route="auto_respond")
+    del r["labels"]["must_not_auto_respond"]
+    assert M.routing([r])["must_not_auto_violations"] == 0

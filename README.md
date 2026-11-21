@@ -5,8 +5,8 @@ Classifies incoming support tickets, answers the ones CloudServe's own documenta
 logged.
 
 > Status: **environment (B-01), ingest (B-02), evaluation harness (B-05), chunking and
-> retrieval (B-03, B-04), classifier (B-06) done**. Routing is still stubbed, so every ticket
-> escalates (with its classification and retrieved articles in the handoff). See
+> retrieval (B-03, B-04), classifier (B-06), routing (B-07) done**. Answer generation and
+> validation are still stubbed: tickets routed to answer automatically have no reply text yet. See
 > `docs/Sprint_Plan_v1_draft.md`.
 
 ## Run the evaluation
@@ -55,6 +55,15 @@ Cross-validated accuracy, per-class precision/recall and calibration tables (abo
 
 ```bash
 python -m evaluation.classifier_study --output evaluation/results/classifier_study
+```
+
+## Routing threshold sweep
+
+Runs the real router over the development tickets for a grid of thresholds (about 30 s); the
+committed copy of the table is `docs/routing_sweep.md`:
+
+```bash
+python -m evaluation.routing_study --output evaluation/results/routing_study
 ```
 
 ## Try the ingest step

@@ -6,7 +6,7 @@ logged.
 
 > Status: **environment (B-01), ingest (B-02), evaluation harness (B-05), chunking and
 > retrieval (B-03, B-04), classifier (B-06), routing (B-07), answer generation (B-08) and
-> validation (B-09) done**: every step of the pipeline is in place. Without an API key in
+> validation (B-09), decision log (B-10) done**: every step of the pipeline is in place. Without an API key in
 > `.env`, tickets routed to answer automatically escalate with "provider no_key"; the run
 > still completes. See
 > `docs/Sprint_Plan_v1_draft.md`.
@@ -22,6 +22,14 @@ python -m evaluation.harness --input data/validation_tickets.json --output evalu
 - `--input` takes any file with the ticket schema (JSON array or JSON Lines).
 - `--output` is a directory; it receives `decisions.jsonl` (one line per ticket),
   `metrics.json` and `metrics.md`.
+- Every decision is also appended to the SQLite decision log (`storage/decisions.db`,
+  `DATABASE_URL`). It is append-only. To read it:
+
+  ```bash
+  python -m cloudserve.decision_log runs
+  python -m cloudserve.decision_log show VAL-0004
+  ```
+
 - A bad ticket never stops the run: it is logged as an escalation. The command fails only if the
   input file itself can't be read (exit code 2).
 - The report shows results for all tickets, for tickets whose text also appears in the

@@ -183,3 +183,21 @@ result and detail even when it passes (T-19). Any failure blocks the answer and 
 - If the validator itself can't run, the answer is blocked.
 - Not yet measured with a real model: the PR-B5 seeded catch-rate / false-block test (20 drafts)
   needs the API key. Same-model-family judge is a known weakness (Prompt Library PR-B5).
+
+## D-14 Decision log: append-only SQLite plus the JSONL mirror
+`cloudserve/decision_log.py`, written by the harness for every ticket (FR-09, NFR-05).
+- `runs` (one row per run: input file hash, pipeline version, settings) and `decisions` (one
+  row per ticket): every FR-09 field as its own column, plus the complete decision as JSON, so
+  a decision can be reconstructed from its row alone (T-23).
+- Input hash: SHA-256 of the ticket as received, excluding `labels` and `history`, so a
+  ticket hashes the same in labelled and unlabelled files.
+- Append-only enforced by SQLite triggers: UPDATE/DELETE on `decisions` and DELETE on `runs`
+  abort; a run row can only be closed once.
+- Committed per ticket (WAL mode): a crash keeps every decision logged before it.
+- If the database can't be opened or written, the run continues on `decisions.jsonl` and
+  the report says the log does not reconcile, so the gate run never dies on the log.
+- Reconciliation at the end of every run: JSONL lines and database rows must both equal
+  tickets processed.
+- Run IDs are `UTC timestamp + 6 random hex` so two runs in the same second never collide.
+- The log holds customer text (handoff summary, answers); it lives in `storage/`, which is
+  git-ignored.

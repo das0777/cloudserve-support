@@ -74,7 +74,9 @@ def render_markdown(m: dict) -> str:
         "",
         "## Governance",
         _table(["Measure", "Value"], [
-            ["Decisions logged", g["decisions_logged"]],
+            ["Decisions logged (JSONL)", g["decisions_logged"]],
+            ["Decisions in the database log", "unavailable" if g.get("decisions_in_database") is None
+             else g["decisions_in_database"]],
             ["Log reconciles with tickets processed", "yes" if g["log_reconciles"] else "**NO**"],
             ["Guardrail activations", g["guardrail_activations"] or "none"],
             ["Private data detections", g["private_data_detections"]],

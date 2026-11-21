@@ -149,7 +149,9 @@ def latency(records) -> dict:
             "latency_ms_max": max(lat) if lat else None}
 
 
-def governance(records, decisions_logged: int) -> dict:
+def governance(records, decisions_logged: int, database_logged: int | None = -1) -> dict:
+    """decisions_logged: JSONL lines. database_logged: rows in the SQLite log for this run;
+    None means the database was unavailable (does not reconcile); -1 means not checked."""
     activations = Counter()
     for r in records:
         for g in r["decision"].get("guardrails") or []:
@@ -157,7 +159,9 @@ def governance(records, decisions_logged: int) -> dict:
                 activations[g.get("name", "unknown")] += 1
     return {
         "decisions_logged": decisions_logged,
-        "log_reconciles": decisions_logged == len(records),
+        "decisions_in_database": None if database_logged == -1 else database_logged,
+        "log_reconciles": decisions_logged == len(records)
+        and (database_logged == -1 or database_logged == len(records)),
         "guardrail_activations": dict(activations),
         "private_data_detections": activations.get("private_data", 0),
         "must_not_auto_violations": routing(records)["must_not_auto_violations"],
@@ -203,7 +207,7 @@ def headline(records) -> dict:
     }
 
 
-def compute_all(records, decisions_logged: int) -> dict:
+def compute_all(records, decisions_logged: int, database_logged: int | None = -1) -> dict:
     return {
         "labelled_tickets": len(_labelled(records)),
         "volume": volume(records),
@@ -215,7 +219,7 @@ def compute_all(records, decisions_logged: int) -> dict:
             **retrieval(records),
             **latency(records),
         },
-        "governance": governance(records, decisions_logged),
+        "governance": governance(records, decisions_logged, database_logged),
         "splits": {
             "all": headline(records),
             "seen_in_development": headline([r for r in records if r["seen"]]),

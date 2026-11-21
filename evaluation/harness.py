@@ -2,8 +2,9 @@
 
     python -m evaluation.harness --input data/validation_tickets.json --output evaluation/results
 
-Processes every ticket in any file with the ticket schema, unattended, and writes to the
-output directory:
+Processes every ticket in any file with the ticket schema, unattended. Every decision is
+appended to the persistent SQLite decision log (DATABASE_URL, FR-09) and, in the output
+directory:
     decisions.jsonl   one line per ticket, written as it is processed (survives a crash)
     metrics.json      every figure, machine-readable
     metrics.md        the same, readable
@@ -18,10 +19,12 @@ import json
 import re
 import sys
 import time
+import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
 from cloudserve.config import DATA_DIR, load_settings
+from cloudserve.decision_log import DecisionLog
 from cloudserve.ingest import IngestFailure, load_raw, normalise
 from cloudserve.pipeline import Pipeline, escalation_for_error, escalation_for_failure
 from evaluation import metrics as M
@@ -55,9 +58,23 @@ def run(input_path: Path, output_dir: Path, dev_reference: Path = DEFAULT_DEV_RE
 
     output_dir.mkdir(parents=True, exist_ok=True)
     log_path = output_dir / "decisions.jsonl"
-    run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    run_id = (datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + "-"
+              + uuid.uuid4().hex[:6])
     started = time.time()
     records = []
+
+    # The database log must never stop the run: if it can't be opened or written, the run
+    # continues on the JSONL log and the report shows that the database does not reconcile.
+    db, db_error, db_failures = None, None, 0
+    try:
+        db = DecisionLog(settings.decisions_db)
+        db.start_run(run_id, input_path, len(raw_tickets), pipeline.VERSION,
+                     settings.public_dict())
+    except Exception as e:  # noqa: BLE001
+        db_error = f"{type(e).__name__}: {e}"
+        print(f"warning: decision database unavailable ({db_error}); "
+              f"continuing with {log_path.name} only", file=sys.stderr)
+        db = None
 
     with log_path.open("w", encoding="utf-8") as log:
         for i, raw in enumerate(raw_tickets):
@@ -78,6 +95,12 @@ def run(input_path: Path, output_dir: Path, dev_reference: Path = DEFAULT_DEV_RE
             entry = {"run_id": run_id, "index": i, **decision.to_dict()}
             log.write(json.dumps(entry, ensure_ascii=False) + "\n")
             log.flush()
+            if db is not None:
+                try:
+                    db.append(run_id, i, decision.to_dict(), raw, settings.model_name)
+                except Exception as e:  # noqa: BLE001
+                    db_failures += 1
+                    db_error = f"{type(e).__name__}: {e}"
 
             records.append({
                 "decision": decision.to_dict(),
@@ -90,6 +113,14 @@ def run(input_path: Path, output_dir: Path, dev_reference: Path = DEFAULT_DEV_RE
 
     with log_path.open(encoding="utf-8") as f:
         decisions_logged = sum(1 for line in f if line.strip())
+    database_logged = None
+    if db is not None:
+        try:
+            database_logged = db.finish_run(run_id)
+        except Exception as e:  # noqa: BLE001
+            db_error = f"{type(e).__name__}: {e}"
+        finally:
+            db.close()
 
     result = {
         "run": {
@@ -99,8 +130,11 @@ def run(input_path: Path, output_dir: Path, dev_reference: Path = DEFAULT_DEV_RE
             "duration_seconds": round(time.time() - started, 2),
             "pipeline_version": pipeline.VERSION,
             "settings": settings.public_dict(),
+            "decision_db": str(settings.decisions_db),
+            "decision_db_error": db_error,
+            "decision_db_write_failures": db_failures,
         },
-        **M.compute_all(records, decisions_logged),
+        **M.compute_all(records, decisions_logged, database_logged),
     }
     (output_dir / "metrics.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
     (output_dir / "metrics.md").write_text(render_markdown(result), encoding="utf-8")

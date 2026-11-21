@@ -53,3 +53,34 @@ top passage for 100% of answerable tickets and drops it for only 9% of unanswera
 an off-topic query ("best pizza in Rome") scores about 0.07. Median top score: answerable
 0.627, unanswerable 0.616, so retrieval score alone cannot tell the two apart and the floor
 only catches off-topic text. The full floor table is in `retrieval_study.json`.
+
+## D-08 Classifier: embeddings + calibrated logistic regression (provisional, owner to confirm)
+Measured with `python -m evaluation.classifier_study` (grouped 5-fold cross-validation on the
+development set; identical bodies kept in one fold, because only 215 of the 500 bodies are
+distinct and ungrouped CV reports 99.8% for intent by testing on memorised text).
+
+| Head | Setting | Accuracy | Majority baseline | Calibration error |
+|---|---|---|---|---|
+| Intent (22) | C = 4, isotonic | 95.6% | 5.8% | 1.4% |
+| Urgency (3) | C = 1, isotonic | 50.0% | 45.2% | 1.7% |
+
+Isotonic beat sigmoid (sigmoid calibration error ~30% for intent) and no calibration (8–51%
+depending on C). Validation: intent 100% (80/80, novel 18/18), urgency 46.3%.
+
+Facts for the owner, not interpretations:
+- Urgency: 67 of the 78 repeated development bodies carry conflicting urgency labels, and
+  urgency barely varies by tier, channel or region. The ceiling on urgency from text is low.
+- T-04 strictly read (every confidence bucket within 5 points) is not met: the intent bucket
+  0.7–0.8 (n = 21) is right 90.5% of the time against a stated 76.7%, i.e. under-confident.
+  **Owner decision 2026-11-21: accepted.** Under-confidence is the safe direction (it can only
+  cause extra escalations, never a wrong automatic answer), so T-04 is tested as: overall
+  calibration error ≤ 5 points, and no bucket (n ≥ 10) over-confident by more than 5 points.
+- Isotonic calibration gives 1.0 / 0.0 on clear-cut tickets, so the alternatives often all
+  show 0.0. The FR-04 alternative rule (≥ 0.20) still works; it simply rarely fires.
+
+## D-09 Intent floor 0.30 (provisional, owner to confirm)
+`INTENT_FLOOR`: below it the intent becomes `unclear_request` and routing escalates. In
+cross-validation no development ticket scores below 0.40, so at 0.30 the floor only catches
+text with no usable content. Floors of 0.60 / 0.80 / 0.90 would send 2.6% / 7.6% / 19.4% of
+tickets to fallback. The FR-05 confidence threshold for answering automatically is a separate
+setting (B-07).

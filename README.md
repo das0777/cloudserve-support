@@ -5,8 +5,8 @@ Classifies incoming support tickets, answers the ones CloudServe's own documenta
 logged.
 
 > Status: **environment (B-01), ingest (B-02), evaluation harness (B-05), chunking and
-> retrieval (B-03, B-04) done**. Classification and routing are still stubbed, so every ticket
-> escalates (with the retrieved articles in its handoff). See
+> retrieval (B-03, B-04), classifier (B-06) done**. Routing is still stubbed, so every ticket
+> escalates (with its classification and retrieved articles in the handoff). See
 > `docs/Sprint_Plan_v1_draft.md`.
 
 ## Run the evaluation
@@ -39,6 +39,22 @@ To compare chunking options on labelled tickets (takes about a minute on the dev
 
 ```bash
 python -m evaluation.retrieval_study --input data/development_tickets.json --output evaluation/results/retrieval_study
+```
+
+## Classify a ticket
+
+The classifier trains itself from the development tickets on first use (about 10 s) and is
+saved under `storage/models/`; it retrains automatically if the training data changes.
+
+```bash
+python -m cloudserve.classify train
+python -m cloudserve.classify predict "my webhooks stopped arriving"
+```
+
+Cross-validated accuracy, per-class precision/recall and calibration tables (about 10 s):
+
+```bash
+python -m evaluation.classifier_study --output evaluation/results/classifier_study
 ```
 
 ## Try the ingest step

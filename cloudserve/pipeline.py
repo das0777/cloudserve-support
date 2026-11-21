@@ -1,13 +1,14 @@
 """The pipeline: one Ticket in, one Decision out.
 
 Built up one component at a time; the Decision shape stays the same, so the harness never
-changes. Done so far: retrieve. Still stubbed: classify, route, generate, validate, so every
-ticket escalates, now with the retrieved articles in its handoff.
+changes. Done so far: retrieve, classify. Still stubbed: route, generate, validate, so every
+ticket escalates, with the classification and retrieved articles in its handoff.
 """
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
 
+from cloudserve.classify import Classification, Classifier, ClassifierError
 from cloudserve.config import Settings
 from cloudserve.ingest import IngestFailure, Ticket
 from cloudserve.retrieval import RetrievalError, Retriever
@@ -68,17 +69,20 @@ def escalation_for_error(ticket_id: str, channel: str, exc: Exception) -> Decisi
 class Pipeline:
     """Runs every step for one ticket. Steps are swapped in as they are built."""
 
-    VERSION = "0.2-retrieval"
+    VERSION = "0.3-classify"
 
-    def __init__(self, settings: Settings, retriever: Retriever | None = None):
+    def __init__(self, settings: Settings, retriever: Retriever | None = None,
+                 classifier: Classifier | None = None):
         self.settings = settings
         self._retriever = retriever
         self._retriever_error: str | None = None
+        self._classifier = classifier
+        self._classifier_error: str | None = None
 
+    # Components are built once on first use. If one can't be built, every ticket escalates
+    # with that reason instead of the run failing (FR-12).
     @property
     def retriever(self) -> Retriever | None:
-        """Built once on first use. If the index can't be built, every ticket escalates
-        with that reason instead of the run failing (FR-12)."""
         if self._retriever is None and self._retriever_error is None:
             try:
                 r = Retriever(self.settings)
@@ -88,41 +92,83 @@ class Pipeline:
                 self._retriever_error = str(e)
         return self._retriever
 
+    @property
+    def classifier(self) -> Classifier | None:
+        if self._classifier is None and self._classifier_error is None:
+            try:
+                self._classifier = Classifier(self.settings).load_or_train()
+            except (ClassifierError, ValueError, OSError) as e:
+                self._classifier_error = str(e)
+        return self._classifier
+
     def components(self) -> dict:
         c = {"pipeline": self.VERSION}
-        r = self._retriever
+        r, k = self._retriever, self._classifier
         if r is not None:
             c["retriever"] = {"version": r.VERSION, "strategy": r.strategy,
                               "index": r.collection_name, "top_k": self.settings.retrieval_top_k,
                               "min_score": r.min_score}
+        if k is not None:
+            c["classifier"] = {"version": k.VERSION, "model": k.model_id, "floor": k.floor}
         return c
 
-    def process(self, ticket: Ticket) -> Decision:
-        passages, degraded, uncertainty = [], None, ["No classification yet."]
+    def _classify(self, ticket: Ticket, degraded: list, uncertainty: list) -> Classification:
+        clf = self.classifier
+        error = self._classifier_error
+        if clf is not None:
+            try:
+                return clf.classify(ticket.text)
+            except ClassifierError as e:
+                error = str(e)
+            except Exception as e:          # a model bug must not stop the run
+                error = f"{type(e).__name__}: {e}"
+        degraded.append("classifier unavailable")
+        uncertainty.append(f"Classifier unavailable ({error}); intent unknown.")
+        return Classification("unclear_request", 0.0, fallback=True,
+                              fallback_reason="classifier unavailable")
+
+    def _retrieve(self, ticket: Ticket, degraded: list, uncertainty: list) -> list:
         retriever = self.retriever
         if retriever is None:
-            degraded = "retrieval unavailable"
+            degraded.append("retrieval unavailable")
             uncertainty.append(f"Documentation search unavailable: {self._retriever_error}")
-        else:
-            try:
-                passages = retriever.retrieve(ticket.text)
-            except RetrievalError as e:
-                degraded = "retrieval unavailable"
-                uncertainty.append(f"Documentation search failed: {e}")
-        if retriever is not None and not passages and degraded is None:
+            return []
+        try:
+            passages = retriever.retrieve(ticket.text)
+        except RetrievalError as e:
+            degraded.append("retrieval unavailable")
+            uncertainty.append(f"Documentation search failed: {e}")
+            return []
+        if not passages:
             uncertainty.append("No documentation article matched this ticket.")
+        return passages
+
+    def process(self, ticket: Ticket) -> Decision:
+        degraded, uncertainty = [], []
+        cls = self._classify(ticket, degraded, uncertainty)
+        if cls.fallback and cls.fallback_reason != "classifier unavailable":
+            uncertainty.append(f"Intent unclear: {cls.fallback_reason}.")
+        passages = self._retrieve(ticket, degraded, uncertainty)
         return Decision(
             ticket_id=ticket.ticket_id,
             action=ESCALATE,
-            reason="Escalated: automated answering is not built yet (classification and "
-                   "routing still stubbed).",
+            reason="Escalated: automated answering is not built yet (routing still stubbed).",
+            intent=cls.intent,
+            intent_confidence=cls.intent_confidence,
+            intent_alternatives=cls.intent_alternatives,
+            urgency=cls.urgency,
+            urgency_confidence=cls.urgency_confidence,
             retrieved=[p.log_dict() for p in passages],
             channel=ticket.channel,
             ingest_issues=list(ticket.issues),
-            degraded=degraded,
+            degraded="; ".join(degraded) or None,
             handoff={"summary": ticket.text[:200],
+                     "intent": {"predicted": cls.intent, "confidence": cls.intent_confidence,
+                                "model_guess": cls.predicted_intent,
+                                "alternatives": cls.intent_alternatives},
+                     "urgency": {"predicted": cls.urgency, "confidence": cls.urgency_confidence},
                      "articles": [{"doc_id": p.doc_id, "title": p.title, "score": p.score}
                                   for p in passages] or "none found",
-                     "uncertainty": " ".join(uncertainty)},
+                     "uncertainty": " ".join(uncertainty) or "none"},
             components=self.components(),
         )

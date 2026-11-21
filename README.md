@@ -4,8 +4,25 @@ Classifies incoming support tickets, answers the ones CloudServe's own documenta
 (with citations), and escalates the rest to a human with the context attached. Every decision is
 logged.
 
-> Status: **environment (B-01) and ingest (B-02) done**. Pipeline components are added through
-> week two; see `docs/Sprint_Plan_v1_draft.md`.
+> Status: **environment (B-01), ingest (B-02) and evaluation harness (B-05) done**; the pipeline
+> itself is a stub that escalates every ticket until the real components land. See
+> `docs/Sprint_Plan_v1_draft.md`.
+
+## Run the evaluation
+
+Processes every ticket in the input file unattended and writes the results:
+
+```bash
+python -m evaluation.harness --input data/validation_tickets.json --output evaluation/results
+```
+
+- `--input` takes any file with the ticket schema (JSON array or JSON Lines).
+- `--output` is a directory; it receives `decisions.jsonl` (one line per ticket),
+  `metrics.json` and `metrics.md`.
+- A bad ticket never stops the run: it is logged as an escalation. The command fails only if the
+  input file itself can't be read (exit code 2).
+- The report shows results for all tickets, for tickets whose text also appears in the
+  development set, and for the rest ("novel").
 
 ## Try the ingest step
 

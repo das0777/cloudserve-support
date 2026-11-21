@@ -5,8 +5,9 @@ Classifies incoming support tickets, answers the ones CloudServe's own documenta
 logged.
 
 > Status: **environment (B-01), ingest (B-02), evaluation harness (B-05), chunking and
-> retrieval (B-03, B-04), classifier (B-06), routing (B-07) done**. Answer generation and
-> validation are still stubbed: tickets routed to answer automatically have no reply text yet. See
+> retrieval (B-03, B-04), classifier (B-06), routing (B-07), answer generation (B-08) done**.
+> Validation (B-09) is still a stub. Without an API key in `.env`, tickets routed to answer
+> automatically escalate with "provider no_key"; the run still completes. See
 > `docs/Sprint_Plan_v1_draft.md`.
 
 ## Run the evaluation
@@ -135,6 +136,6 @@ RUN_LIVE=1 python -m pytest -m live
 | `evaluation/` | The evaluation harness |
 | `tests/` | Test suite |
 | `data/` | Supplied datasets; `validation_split/` separates validation tickets that repeat development text |
-| `prompts/` | Versioned prompt files referenced by ID in the decision log |
+| `prompts/` | Versioned prompt files (`<ID>_<name>_v<version>.md`), loaded by ID; ID and version are written to the decision log |
 | `analysis/` | Stage 1 discovery scripts (ticket counts, effort, fluency, data profile, validation split) |
 | `docs/` | Requirements, prompt library, sprint plan, design decisions |

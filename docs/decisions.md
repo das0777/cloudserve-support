@@ -143,3 +143,22 @@ and 3 of 6 validation data-residency tickets are labelled `auto_respond`, as are
 development and 6 of 7 validation tickets matching the dispute wording. The labelled
 `must_not` metric is unchanged (0); the policy escalations count as missed answers against
 the labels. Sweep table regenerated: `docs/routing_sweep.md`.
+
+## D-12 Answer generation: whole articles in, fail closed on citations (provisional)
+`cloudserve/generate.py` with prompt `prompts/PR-B3_answer_v1.0.md` (PR-B3 as drafted, loaded
+by ID; ID and version logged on every answered or attempted ticket).
+- **Input**: every section of the top `GENERATION_ARTICLES` = 3 matched articles (hit@3 95.5%
+  on development, D-06), so the Resolution steps are present even when Symptoms matched best.
+  Ticket and passages are HTML-escaped inside their tags (injection defence).
+- **Output handling, all in code**: unusable JSON → one retry with a corrective note, then
+  escalate; `can_answer=false` or empty text → escalate with the model's unanswered points in
+  the handoff; any cited ID that is not a supplied chunk or a supplied article → escalate
+  (never silently stripped); an answer with no citation → escalate. Citing a whole supplied
+  article (`[DOC-API-003]`) is accepted, because small models often cite at article level.
+- **Notice**: a source list and the automation notice are appended by code (T-15). The notice
+  wording in `generate.AUTOMATION_NOTICE` is a placeholder for the owner to approve.
+- **Cache**: successful responses cached on disk by hash of prompt ID, version, model,
+  messages and max_tokens (`LLM_CACHE=1`); failures never cached. Each decision logs fresh
+  calls and cache hits (NFR-07).
+- Not yet measured against a real model: no API key configured. Validation (B-09) is still
+  a stub, so answers are not yet checked for private data, forbidden claims or grounding.

@@ -36,6 +36,8 @@ class Settings:
     intent_floor: float
     route_min_retrieval_score: float
     policy_alt_threshold: float
+    generation_articles: int
+    llm_cache: bool
 
     @property
     def has_api_key(self) -> bool:
@@ -69,4 +71,6 @@ def load_settings(env_file: Path | None = None) -> Settings:
         intent_floor=float(os.getenv("INTENT_FLOOR", "0.30")),
         route_min_retrieval_score=float(os.getenv("ROUTE_MIN_RETRIEVAL_SCORE", "0.30")),
         policy_alt_threshold=float(os.getenv("POLICY_ALT_THRESHOLD", "0.20")),
+        generation_articles=int(os.getenv("GENERATION_ARTICLES", "3")),
+        llm_cache=os.getenv("LLM_CACHE", "1").strip().lower() not in ("0", "false", "no", "off"),
     )

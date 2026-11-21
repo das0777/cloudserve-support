@@ -1,9 +1,12 @@
 """The pipeline: one Ticket in, one Decision out.
 
 Built up one component at a time; the Decision shape stays the same, so the harness never
-changes. Done so far: classify, retrieve, route. Still stubbed: generate, validate. A ticket
-routed to answer automatically therefore has no answer text yet (nothing is sent anywhere;
-this is an offline run), and FCR stays 0 until generation adds citations.
+changes. Done so far: classify, retrieve, route, generate. Still stubbed: validate (B-09), so
+generated answers are not yet checked for private data, forbidden claims or grounding.
+
+A ticket routed to answer automatically is answered only if generation succeeds; if the model
+says it can't answer, returns unusable output, cites something it wasn't given, or the
+provider fails, the ticket escalates with that reason.
 """
 from __future__ import annotations
 
@@ -11,9 +14,9 @@ from dataclasses import asdict, dataclass, field
 
 from cloudserve.classify import Classification, Classifier, ClassifierError
 from cloudserve.config import Settings
+from cloudserve.generate import GenerationResult, Generator
 from cloudserve.ingest import IngestFailure, Ticket
 from cloudserve.retrieval import RetrievalError, Retriever
-
 from cloudserve.routing import AUTO_RESPOND, ESCALATE, route, thresholds
 
 
@@ -31,6 +34,7 @@ class Decision:
     retrieved: list = field(default_factory=list)  # [{"doc_id", "chunk_id", "score"}]
     citations: list = field(default_factory=list)  # doc_ids the answer cites
     answer: str | None = None
+    generation: dict | None = None                 # what the answer step did (FR-06, FR-09)
     guardrails: list = field(default_factory=list) # [{"name", "passed", "detail"}]
     blocked: bool = False                          # a guardrail stopped a generated answer
     handoff: dict | None = None                    # escalation package (FR-08)
@@ -70,15 +74,17 @@ def escalation_for_error(ticket_id: str, channel: str, exc: Exception) -> Decisi
 class Pipeline:
     """Runs every step for one ticket. Steps are swapped in as they are built."""
 
-    VERSION = "0.4-route"
+    VERSION = "0.5-generate"
 
     def __init__(self, settings: Settings, retriever: Retriever | None = None,
-                 classifier: Classifier | None = None):
+                 classifier: Classifier | None = None, generator: Generator | None = None):
         self.settings = settings
         self._retriever = retriever
         self._retriever_error: str | None = None
         self._classifier = classifier
         self._classifier_error: str | None = None
+        self._generator = generator
+        self._generator_error: str | None = None
 
     # Components are built once on first use. If one can't be built, every ticket escalates
     # with that reason instead of the run failing (FR-12).
@@ -102,6 +108,15 @@ class Pipeline:
                 self._classifier_error = str(e)
         return self._classifier
 
+    @property
+    def generator(self) -> Generator | None:
+        if self._generator is None and self._generator_error is None:
+            try:
+                self._generator = Generator(self.settings)
+            except (OSError, ValueError, KeyError) as e:
+                self._generator_error = f"{type(e).__name__}: {e}"
+        return self._generator
+
     def components(self) -> dict:
         c = {"pipeline": self.VERSION}
         r, k = self._retriever, self._classifier
@@ -112,8 +127,23 @@ class Pipeline:
         if k is not None:
             c["classifier"] = {"version": k.VERSION, "model": k.model_id, "floor": k.floor}
         c["router"] = {"thresholds": thresholds(self.settings)}
-        c["generator"] = "stub"
+        g = self._generator
+        c["generator"] = ({"prompt": g.prompt_ref, "model": self.settings.model_name,
+                           "articles": self.settings.generation_articles}
+                          if g is not None else None)
+        c["validator"] = "stub"
         return c
+
+    def _generate(self, ticket: Ticket, passages: list) -> GenerationResult:
+        gen = self.generator
+        if gen is None:
+            return GenerationResult("provider_error", error_kind="generator_unavailable",
+                                    detail=self._generator_error or "")
+        try:
+            return gen.generate(ticket, gen.supply(passages, self.retriever))
+        except Exception as e:   # a generator bug must not stop the run
+            return GenerationResult("provider_error", error_kind="generator_error",
+                                    detail=f"{type(e).__name__}: {e}", prompt=gen.prompt_ref)
 
     def _classify(self, ticket: Ticket, degraded: list, uncertainty: list) -> Classification:
         clf = self.classifier
@@ -153,11 +183,24 @@ class Pipeline:
             uncertainty.append(f"Intent unclear: {cls.fallback_reason}.")
         passages = self._retrieve(ticket, degraded, uncertainty)
         rd = route(cls, passages, self.settings, ticket.text)
-        auto = rd.action == AUTO_RESPOND
-        reason = rd.reason + (" (Answer generation not built yet; no reply drafted.)" if auto else "")
+        action, reason, gen = rd.action, rd.reason, None
+        if rd.action == AUTO_RESPOND:
+            gen = self._generate(ticket, passages)
+            if not gen.ok:
+                action = ESCALATE
+                reason = _GEN_REASON.get(gen.status, "Escalated: the answer step failed.")
+                if gen.status == "provider_error":
+                    degraded.append(f"provider {gen.error_kind}")
+                    uncertainty.append(f"Answer step unavailable ({gen.detail}).")
+                elif gen.detail:
+                    uncertainty.append(f"Answer step: {gen.detail}.")
+                if gen.unanswered_points:
+                    uncertainty.append("Not covered by the docs: "
+                                       + "; ".join(gen.unanswered_points) + ".")
+        auto = action == AUTO_RESPOND
         return Decision(
             ticket_id=ticket.ticket_id,
-            action=rd.action,
+            action=action,
             reason=reason,
             route_rule=rd.rule,
             intent=cls.intent,
@@ -166,18 +209,30 @@ class Pipeline:
             urgency=cls.urgency,
             urgency_confidence=cls.urgency_confidence,
             retrieved=[p.log_dict() for p in passages],
+            citations=gen.cited_docs if auto else [],
+            answer=gen.answer if auto else None,
+            generation=gen.log_dict() if gen else None,
             channel=ticket.channel,
             ingest_issues=list(ticket.issues),
             degraded="; ".join(degraded) or None,
             handoff=None if auto else {
                 "summary": ticket.text[:200],
-                "why_escalated": rd.reason,
+                "why_escalated": reason,
                 "intent": {"predicted": cls.intent, "confidence": cls.intent_confidence,
                            "model_guess": cls.predicted_intent,
                            "alternatives": cls.intent_alternatives},
                 "urgency": {"predicted": cls.urgency, "confidence": cls.urgency_confidence},
                 "articles": [{"doc_id": p.doc_id, "title": p.title, "score": p.score}
                              for p in passages] or "none found",
+                "draft_reply": None,
                 "uncertainty": " ".join(uncertainty) or "none"},
             components=self.components(),
         )
+
+
+_GEN_REASON = {
+    "cannot_answer": "Escalated: the matched documentation does not answer this ticket.",
+    "invalid_output": "Escalated: the answer step returned unusable output twice.",
+    "invalid_citation": "Escalated: the drafted answer cited sources it was not given.",
+    "provider_error": "Escalated: the answer step was unavailable (model provider).",
+}

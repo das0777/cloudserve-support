@@ -48,6 +48,7 @@ class ValidationResult:
     checks: list = field(default_factory=list)
     calls: int = 0
     cached: int = 0
+    error_kind: str | None = None     # provider failure kind if the grounding call failed
 
     @property
     def passed(self) -> bool:
@@ -249,6 +250,7 @@ class Validator:
                 except (ValueError, ValidationError) as e:
                     problem = f"unusable grounding output ({type(e).__name__})"
         except LLMError as e:
+            result.error_kind = e.kind
             return Check("grounding", False, f"grounding check unavailable ({e.kind}); blocked")
         if verdicts is None:
             return Check("grounding", False, f"{problem}; blocked")

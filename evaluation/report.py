@@ -16,6 +16,20 @@ def _table(headers, rows) -> str:
     return "\n".join(out)
 
 
+def _provider_table(stats) -> str:
+    if not stats:
+        return "No model calls were attempted."
+    return _table(["Measure", "Value"], [
+        ["Model calls requested", stats.get("calls", 0)],
+        ["Attempts sent to the provider", stats.get("attempts", 0)],
+        ["Retries after a transient failure", stats.get("retries", 0)],
+        ["Calls that failed", stats.get("failures", 0)],
+        ["Calls skipped (circuit breaker open)", stats.get("skipped_circuit_open", 0)],
+        ["Circuit breaker trips", stats.get("breaker_trips", 0)],
+        ["Seconds spent waiting (pacing and backoff)", stats.get("waited_seconds", 0)],
+    ])
+
+
 def render_markdown(m: dict) -> str:
     run, v, b, ro, t, g = (m["run"], m["volume"], m["business"], m["routing"],
                            m["technical"], m["governance"])
@@ -71,6 +85,9 @@ def render_markdown(m: dict) -> str:
         _table(["Intent", "Precision", "Recall", "Support"], [
             [c, _f(s["precision"], True), _f(s["recall"], True), s["support"]]
             for c, s in t["intent"]["per_class"].items()]),
+        "",
+        "## Model provider",
+        _provider_table(run.get("model_calls")),
         "",
         "## Governance",
         _table(["Measure", "Value"], [

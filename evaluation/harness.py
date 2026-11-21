@@ -133,6 +133,7 @@ def run(input_path: Path, output_dir: Path, dev_reference: Path = DEFAULT_DEV_RE
             "decision_db": str(settings.decisions_db),
             "decision_db_error": db_error,
             "decision_db_write_failures": db_failures,
+            "model_calls": pipeline.llm_stats() if hasattr(pipeline, "llm_stats") else None,
         },
         **M.compute_all(records, decisions_logged, database_logged),
     }

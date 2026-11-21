@@ -39,6 +39,11 @@ class Settings:
     generation_articles: int
     llm_cache: bool
     grounding_check: bool
+    llm_max_attempts: int
+    llm_backoff_base_seconds: float
+    llm_backoff_max_seconds: float
+    llm_breaker_cooldown_seconds: float
+    llm_min_interval_seconds: float
 
     @property
     def has_api_key(self) -> bool:
@@ -75,4 +80,9 @@ def load_settings(env_file: Path | None = None) -> Settings:
         generation_articles=int(os.getenv("GENERATION_ARTICLES", "3")),
         llm_cache=os.getenv("LLM_CACHE", "1").strip().lower() not in ("0", "false", "no", "off"),
         grounding_check=os.getenv("GROUNDING_CHECK", "1").strip().lower() not in ("0", "false", "no", "off"),
+        llm_max_attempts=int(os.getenv("LLM_MAX_ATTEMPTS", "3")),
+        llm_backoff_base_seconds=float(os.getenv("LLM_BACKOFF_BASE_SECONDS", "2")),
+        llm_backoff_max_seconds=float(os.getenv("LLM_BACKOFF_MAX_SECONDS", "30")),
+        llm_breaker_cooldown_seconds=float(os.getenv("LLM_BREAKER_COOLDOWN_SECONDS", "60")),
+        llm_min_interval_seconds=float(os.getenv("LLM_MIN_INTERVAL_SECONDS", "3.2")),
     )

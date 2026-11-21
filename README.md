@@ -30,6 +30,9 @@ python -m evaluation.harness --input data/validation_tickets.json --output evalu
   python -m cloudserve.decision_log show VAL-0004
   ```
 
+- Model-provider trouble never stops the run either: calls are paced, retried with backoff and
+  paused by a circuit breaker after repeated failures; affected tickets escalate with the cause
+  (see `LLM_*` settings in `.env.example`).
 - A bad ticket never stops the run: it is logged as an escalation. The command fails only if the
   input file itself can't be read (exit code 2).
 - The report shows results for all tickets, for tickets whose text also appears in the

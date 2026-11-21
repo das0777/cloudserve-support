@@ -201,3 +201,30 @@ result and detail even when it passes (T-19). Any failure blocks the answer and 
 - Run IDs are `UTC timestamp + 6 random hex` so two runs in the same second never collide.
 - The log holds customer text (handoff summary, answers); it lives in `storage/`, which is
   git-ignored.
+
+## D-15 Provider failure handling: pace, retry, break the circuit (values provisional)
+`cloudserve/llm.py` (FR-12, B-18). Every model call (answers and grounding checks):
+- **Pacing**: at least `LLM_MIN_INTERVAL_SECONDS` = 3.2 s between calls, to stay under the
+  free tier's per-minute limit (about 20 requests a minute as last known; to be confirmed on
+  the owner's account).
+- **Retries**: up to `LLM_MAX_ATTEMPTS` = 3 on rate limits, timeouts, connection errors and
+  5xx; wait `2 s × 2^n` plus random jitter, or the provider's `Retry-After`, capped at 30 s.
+  The SDK's own retries stay off (D-05), so every retry is counted.
+- **Circuit breaker**: when a call has used all its attempts, model calls are skipped for
+  `LLM_BREAKER_COOLDOWN_SECONDS` = 60; skipped calls fail at once ("circuit_open"), and the
+  first call after the pause decides whether to resume.
+- **Hard stops**: no key, a rejected key (401/403) or an exhausted daily quota (a 429 whose
+  message mentions a daily/per-day limit) keep the breaker open for the rest of the run,
+  because retrying cannot help.
+- **Effect on tickets**: any provider failure escalates the ticket, with the cause in plain
+  English in the reason and `degraded = "provider <kind>"`. A grounding check that fails for
+  provider reasons is degraded, not a content block. Counters (calls, attempts, retries,
+  failures, skipped calls, breaker trips, seconds waited) go into `metrics.json` / `metrics.md`.
+- **Tested** (T-27): the real SDK client pointed at a dead local port; the 80-ticket run
+  completes, one ticket uses all 3 attempts, the breaker spares the rest, every auto-routed
+  ticket escalates with its cause. (T-28): simulated 429s show exponential backoff with jitter.
+- **Free-tier budget risk for the gate**: each automatically answered ticket needs about two
+  calls (answer + grounding). At the last known free limit of about 50 requests a day without
+  purchased credits, a 120-ticket run could exhaust the quota part-way; the run still
+  completes, with the remaining tickets escalated as "quota_exhausted". Cached responses make
+  re-runs free.

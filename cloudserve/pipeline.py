@@ -133,6 +133,12 @@ class Pipeline:
                 self._validator_error = f"{type(e).__name__}: {e}"
         return self._validator
 
+    def llm_stats(self) -> dict | None:
+        """Provider call counters for the run report (NFR-07)."""
+        g = self._generator
+        stats = getattr(getattr(g, "llm", None), "stats", None)
+        return dict(stats) if isinstance(stats, dict) else None
+
     def components(self) -> dict:
         c = {"pipeline": self.VERSION}
         r, k = self._retriever, self._classifier
@@ -226,6 +232,10 @@ class Pipeline:
                     reason = ("Escalated: the drafted answer was blocked by the "
                               f"{', '.join(n.replace('_', ' ') for n in failed)} check"
                               f"{'s' if len(failed) > 1 else ''}.")
+                    if val.error_kind:
+                        degraded.append(f"provider {val.error_kind}")
+                        reason = ("Escalated: the drafted answer could not be checked "
+                                  f"({provider_cause(val.error_kind)}), so it was held back.")
                     uncertainty += [f"Blocked by {c.name}: {c.detail}." for c in val.checks
                                     if not c.passed]
                     # A blocked draft still helps the agent, unless it leaked private data.
@@ -234,6 +244,9 @@ class Pipeline:
             else:
                 action = ESCALATE
                 reason = _GEN_REASON.get(gen.status, "Escalated: the answer step failed.")
+                if gen.status == "provider_error":
+                    reason = ("Escalated: the answer step was unavailable "
+                              f"({provider_cause(gen.error_kind)}).")
                 if gen.status == "provider_error":
                     degraded.append(f"provider {gen.error_kind}")
                     uncertainty.append(f"Answer step unavailable ({gen.detail}).")
@@ -277,6 +290,26 @@ class Pipeline:
                 "uncertainty": " ".join(uncertainty) or "none"},
             components=self.components(),
         )
+
+
+_PROVIDER_CAUSE = {
+    "no_key": "no model provider key configured",
+    "auth": "the model provider rejected the key",
+    "quota_exhausted": "the model provider's daily free quota is used up",
+    "rate_limited": "the model provider is rate-limiting requests",
+    "timeout": "the model provider timed out",
+    "connection": "the model provider could not be reached",
+    "provider": "the model provider returned an error",
+    "bad_request": "the model provider refused the request",
+    "empty": "the model provider returned an empty reply",
+    "circuit_open": "model calls are paused after repeated provider failures",
+    "generator_unavailable": "the answer step could not start",
+    "generator_error": "the answer step hit an internal error",
+}
+
+
+def provider_cause(kind: str | None) -> str:
+    return _PROVIDER_CAUSE.get(kind or "", f"model provider problem: {kind}")
 
 
 _GEN_REASON = {

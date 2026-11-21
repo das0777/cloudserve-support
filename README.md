@@ -4,8 +4,16 @@ Classifies incoming support tickets, answers the ones CloudServe's own documenta
 (with citations), and escalates the rest to a human with the context attached. Every decision is
 logged.
 
-> Status: **environment setup (B-01)**. Pipeline components are added through week two; see
-> `docs/Sprint_Plan_v1_draft.md`.
+> Status: **environment (B-01) and ingest (B-02) done**. Pipeline components are added through
+> week two; see `docs/Sprint_Plan_v1_draft.md`.
+
+## Try the ingest step
+
+Prints one normalised ticket per channel, plus counts of failures and repaired tickets:
+
+```bash
+python -m cloudserve.ingest data/development_tickets.json
+```
 
 ## Requirements
 

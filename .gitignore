@@ -1,0 +1,16 @@
+# Secrets
+.env
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Generated at runtime
+storage/
+evaluation/results/
+.cache/
+
+# OS
+.DS_Store

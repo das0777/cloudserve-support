@@ -1,0 +1,542 @@
+{
+  "rule": "validation body matches a development body after lowercasing, replacing punctuation with spaces and collapsing whitespace",
+  "source_files": {
+    "development": "development_tickets.json",
+    "validation": "validation_tickets.json"
+  },
+  "counts": {
+    "validation_total": 80,
+    "novel": 18,
+    "seen": 62
+  },
+  "composition": {
+    "intent": {
+      "novel": {
+        "authentication_failure": 3,
+        "integration_help": 3,
+        "data_residency": 2,
+        "security_incident": 2,
+        "api_key_issue": 2,
+        "unclear_request": 1,
+        "rollback_request": 1,
+        "deployment_failure": 1,
+        "performance_degradation": 1,
+        "api_usage_question": 1,
+        "billing_query": 1
+      },
+      "seen": {
+        "billing_query": 9,
+        "unclear_request": 5,
+        "rollback_request": 5,
+        "api_key_issue": 4,
+        "account_access": 4,
+        "onboarding": 4,
+        "deployment_failure": 4,
+        "data_residency": 4,
+        "api_usage_question": 3,
+        "feature_request": 3,
+        "webhook_issue": 3,
+        "configuration_help": 3,
+        "performance_degradation": 2,
+        "quota_or_overage": 2,
+        "security_incident": 2,
+        "compliance_request": 1,
+        "data_export": 1,
+        "rate_limit": 1,
+        "sso_configuration": 1,
+        "database_issue": 1
+      }
+    },
+    "channel": {
+      "novel": {
+        "email": 7,
+        "chat": 4,
+        "forum": 4,
+        "docs_comment": 3
+      },
+      "seen": {
+        "email": 24,
+        "chat": 18,
+        "docs_comment": 13,
+        "forum": 7
+      }
+    },
+    "language_fluency": {
+      "novel": {
+        "non_fluent": 15,
+        "fluent": 3
+      },
+      "seen": {
+        "fluent": 58,
+        "non_fluent": 4
+      }
+    },
+    "customer_tier": {
+      "novel": {
+        "standard": 8,
+        "business": 8,
+        "enterprise": 2
+      },
+      "seen": {
+        "standard": 34,
+        "business": 22,
+        "enterprise": 6
+      }
+    },
+    "expected_route": {
+      "novel": {
+        "escalate": 12,
+        "auto_respond": 6
+      },
+      "seen": {
+        "auto_respond": 42,
+        "escalate": 20
+      }
+    },
+    "answerable_from_docs": {
+      "novel": {
+        "False": 10,
+        "True": 8
+      },
+      "seen": {
+        "True": 45,
+        "False": 17
+      }
+    }
+  },
+  "seen_matches": {
+    "VAL-0001": [
+      "DEV-0002"
+    ],
+    "VAL-0002": [
+      "DEV-0214",
+      "DEV-0249",
+      "DEV-0398",
+      "DEV-0493"
+    ],
+    "VAL-0005": [
+      "DEV-0167",
+      "DEV-0182",
+      "DEV-0207",
+      "DEV-0216",
+      "DEV-0217",
+      "DEV-0264",
+      "DEV-0320",
+      "DEV-0368",
+      "DEV-0384",
+      "DEV-0422",
+      "DEV-0482"
+    ],
+    "VAL-0007": [
+      "DEV-0395",
+      "DEV-0418",
+      "DEV-0426"
+    ],
+    "VAL-0008": [
+      "DEV-0023",
+      "DEV-0435"
+    ],
+    "VAL-0009": [
+      "DEV-0165",
+      "DEV-0253",
+      "DEV-0356"
+    ],
+    "VAL-0010": [
+      "DEV-0034",
+      "DEV-0199",
+      "DEV-0242",
+      "DEV-0407",
+      "DEV-0452",
+      "DEV-0455",
+      "DEV-0457"
+    ],
+    "VAL-0011": [
+      "DEV-0030",
+      "DEV-0098",
+      "DEV-0461"
+    ],
+    "VAL-0012": [
+      "DEV-0009",
+      "DEV-0040",
+      "DEV-0042",
+      "DEV-0122",
+      "DEV-0127",
+      "DEV-0157",
+      "DEV-0163",
+      "DEV-0263",
+      "DEV-0315",
+      "DEV-0339",
+      "DEV-0345",
+      "DEV-0386",
+      "DEV-0423",
+      "DEV-0473"
+    ],
+    "VAL-0013": [
+      "DEV-0073",
+      "DEV-0078",
+      "DEV-0151",
+      "DEV-0189",
+      "DEV-0411",
+      "DEV-0415",
+      "DEV-0478"
+    ],
+    "VAL-0015": [
+      "DEV-0395",
+      "DEV-0418",
+      "DEV-0426"
+    ],
+    "VAL-0016": [
+      "DEV-0089",
+      "DEV-0213",
+      "DEV-0437"
+    ],
+    "VAL-0017": [
+      "DEV-0421"
+    ],
+    "VAL-0018": [
+      "DEV-0167",
+      "DEV-0182",
+      "DEV-0207",
+      "DEV-0216",
+      "DEV-0217",
+      "DEV-0264",
+      "DEV-0320",
+      "DEV-0368",
+      "DEV-0384",
+      "DEV-0422",
+      "DEV-0482"
+    ],
+    "VAL-0019": [
+      "DEV-0140",
+      "DEV-0161"
+    ],
+    "VAL-0020": [
+      "DEV-0175",
+      "DEV-0193",
+      "DEV-0293",
+      "DEV-0332",
+      "DEV-0381"
+    ],
+    "VAL-0021": [
+      "DEV-0313"
+    ],
+    "VAL-0022": [
+      "DEV-0089",
+      "DEV-0213",
+      "DEV-0437"
+    ],
+    "VAL-0023": [
+      "DEV-0270",
+      "DEV-0294",
+      "DEV-0302",
+      "DEV-0443"
+    ],
+    "VAL-0024": [
+      "DEV-0051",
+      "DEV-0119",
+      "DEV-0145",
+      "DEV-0250",
+      "DEV-0491"
+    ],
+    "VAL-0027": [
+      "DEV-0319",
+      "DEV-0365",
+      "DEV-0369",
+      "DEV-0436"
+    ],
+    "VAL-0028": [
+      "DEV-0075"
+    ],
+    "VAL-0029": [
+      "DEV-0170",
+      "DEV-0226",
+      "DEV-0251",
+      "DEV-0310",
+      "DEV-0462"
+    ],
+    "VAL-0030": [
+      "DEV-0175",
+      "DEV-0193",
+      "DEV-0293",
+      "DEV-0332",
+      "DEV-0381"
+    ],
+    "VAL-0031": [
+      "DEV-0030",
+      "DEV-0098",
+      "DEV-0461"
+    ],
+    "VAL-0032": [
+      "DEV-0005",
+      "DEV-0007",
+      "DEV-0077",
+      "DEV-0152",
+      "DEV-0246",
+      "DEV-0257",
+      "DEV-0355",
+      "DEV-0392"
+    ],
+    "VAL-0033": [
+      "DEV-0080",
+      "DEV-0117",
+      "DEV-0125",
+      "DEV-0197"
+    ],
+    "VAL-0034": [
+      "DEV-0009",
+      "DEV-0040",
+      "DEV-0042",
+      "DEV-0122",
+      "DEV-0127",
+      "DEV-0157",
+      "DEV-0163",
+      "DEV-0263",
+      "DEV-0315",
+      "DEV-0339",
+      "DEV-0345",
+      "DEV-0386",
+      "DEV-0423",
+      "DEV-0473"
+    ],
+    "VAL-0035": [
+      "DEV-0421"
+    ],
+    "VAL-0036": [
+      "DEV-0170",
+      "DEV-0226",
+      "DEV-0251",
+      "DEV-0310",
+      "DEV-0462"
+    ],
+    "VAL-0037": [
+      "DEV-0188",
+      "DEV-0205",
+      "DEV-0388",
+      "DEV-0464"
+    ],
+    "VAL-0039": [
+      "DEV-0181",
+      "DEV-0222",
+      "DEV-0269",
+      "DEV-0314"
+    ],
+    "VAL-0040": [
+      "DEV-0073",
+      "DEV-0078",
+      "DEV-0151",
+      "DEV-0189",
+      "DEV-0411",
+      "DEV-0415",
+      "DEV-0478"
+    ],
+    "VAL-0041": [
+      "DEV-0073",
+      "DEV-0078",
+      "DEV-0151",
+      "DEV-0189",
+      "DEV-0411",
+      "DEV-0415",
+      "DEV-0478"
+    ],
+    "VAL-0042": [
+      "DEV-0283",
+      "DEV-0318",
+      "DEV-0347",
+      "DEV-0410"
+    ],
+    "VAL-0043": [
+      "DEV-0035",
+      "DEV-0240",
+      "DEV-0300",
+      "DEV-0327",
+      "DEV-0391",
+      "DEV-0470"
+    ],
+    "VAL-0044": [
+      "DEV-0073",
+      "DEV-0078",
+      "DEV-0151",
+      "DEV-0189",
+      "DEV-0411",
+      "DEV-0415",
+      "DEV-0478"
+    ],
+    "VAL-0045": [
+      "DEV-0331"
+    ],
+    "VAL-0047": [
+      "DEV-0183",
+      "DEV-0276"
+    ],
+    "VAL-0050": [
+      "DEV-0270",
+      "DEV-0294",
+      "DEV-0302",
+      "DEV-0443"
+    ],
+    "VAL-0053": [
+      "DEV-0073",
+      "DEV-0078",
+      "DEV-0151",
+      "DEV-0189",
+      "DEV-0411",
+      "DEV-0415",
+      "DEV-0478"
+    ],
+    "VAL-0054": [
+      "DEV-0058",
+      "DEV-0059",
+      "DEV-0061",
+      "DEV-0118",
+      "DEV-0123",
+      "DEV-0292",
+      "DEV-0389",
+      "DEV-0433",
+      "DEV-0492"
+    ],
+    "VAL-0056": [
+      "DEV-0036",
+      "DEV-0052",
+      "DEV-0072",
+      "DEV-0086",
+      "DEV-0108",
+      "DEV-0130",
+      "DEV-0171",
+      "DEV-0224",
+      "DEV-0272",
+      "DEV-0375"
+    ],
+    "VAL-0057": [
+      "DEV-0025",
+      "DEV-0041",
+      "DEV-0081",
+      "DEV-0112",
+      "DEV-0280",
+      "DEV-0353",
+      "DEV-0442",
+      "DEV-0449",
+      "DEV-0454"
+    ],
+    "VAL-0059": [
+      "DEV-0006",
+      "DEV-0039",
+      "DEV-0147",
+      "DEV-0227",
+      "DEV-0297",
+      "DEV-0404",
+      "DEV-0412"
+    ],
+    "VAL-0060": [
+      "DEV-0080",
+      "DEV-0117",
+      "DEV-0125",
+      "DEV-0197"
+    ],
+    "VAL-0061": [
+      "DEV-0080",
+      "DEV-0117",
+      "DEV-0125",
+      "DEV-0197"
+    ],
+    "VAL-0063": [
+      "DEV-0017",
+      "DEV-0063",
+      "DEV-0093",
+      "DEV-0266",
+      "DEV-0352",
+      "DEV-0390",
+      "DEV-0459",
+      "DEV-0485",
+      "DEV-0487"
+    ],
+    "VAL-0064": [
+      "DEV-0027",
+      "DEV-0066",
+      "DEV-0166",
+      "DEV-0177",
+      "DEV-0201",
+      "DEV-0308",
+      "DEV-0377",
+      "DEV-0430",
+      "DEV-0434"
+    ],
+    "VAL-0065": [
+      "DEV-0073",
+      "DEV-0078",
+      "DEV-0151",
+      "DEV-0189",
+      "DEV-0411",
+      "DEV-0415",
+      "DEV-0478"
+    ],
+    "VAL-0067": [
+      "DEV-0477"
+    ],
+    "VAL-0069": [
+      "DEV-0283",
+      "DEV-0318",
+      "DEV-0347",
+      "DEV-0410"
+    ],
+    "VAL-0070": [
+      "DEV-0076",
+      "DEV-0103",
+      "DEV-0155",
+      "DEV-0190",
+      "DEV-0305",
+      "DEV-0360",
+      "DEV-0403",
+      "DEV-0417",
+      "DEV-0450"
+    ],
+    "VAL-0071": [
+      "DEV-0048",
+      "DEV-0366"
+    ],
+    "VAL-0072": [
+      "DEV-0073",
+      "DEV-0078",
+      "DEV-0151",
+      "DEV-0189",
+      "DEV-0411",
+      "DEV-0415",
+      "DEV-0478"
+    ],
+    "VAL-0074": [
+      "DEV-0023",
+      "DEV-0435"
+    ],
+    "VAL-0075": [
+      "DEV-0051",
+      "DEV-0119",
+      "DEV-0145",
+      "DEV-0250",
+      "DEV-0491"
+    ],
+    "VAL-0076": [
+      "DEV-0110",
+      "DEV-0154",
+      "DEV-0359",
+      "DEV-0371",
+      "DEV-0445",
+      "DEV-0466",
+      "DEV-0483"
+    ],
+    "VAL-0077": [
+      "DEV-0046",
+      "DEV-0200",
+      "DEV-0247",
+      "DEV-0486"
+    ],
+    "VAL-0078": [
+      "DEV-0215",
+      "DEV-0378"
+    ],
+    "VAL-0079": [
+      "DEV-0275"
+    ],
+    "VAL-0080": [
+      "DEV-0350"
+    ]
+  }
+}

@@ -1,0 +1,62 @@
+"""Settings loaded from the environment (and .env if present).
+
+Every tunable lives here so the decision log can record exactly what a run used.
+"""
+from __future__ import annotations
+
+import os
+from dataclasses import asdict, dataclass
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+DATA_DIR = REPO_ROOT / "data"
+
+
+def _resolve(path: str) -> Path:
+    p = Path(path)
+    return p if p.is_absolute() else (REPO_ROOT / p).resolve()
+
+
+@dataclass(frozen=True)
+class Settings:
+    openrouter_api_key: str
+    openrouter_base_url: str
+    model_name: str
+    llm_timeout_seconds: float
+    embedding_model: str
+    chroma_path: Path
+    decisions_db: Path
+    log_level: str
+    confidence_threshold: float
+    retrieval_top_k: int
+
+    @property
+    def has_api_key(self) -> bool:
+        return bool(self.openrouter_api_key) and self.openrouter_api_key != "your_key_here"
+
+    def public_dict(self) -> dict:
+        """Settings safe to write to logs and reports (no secrets)."""
+        d = {k: str(v) for k, v in asdict(self).items()}
+        d.pop("openrouter_api_key")
+        return d
+
+
+def load_settings(env_file: Path | None = None) -> Settings:
+    load_dotenv(env_file or REPO_ROOT / ".env", override=False)
+    db_url = os.getenv("DATABASE_URL", "sqlite:///./storage/decisions.db")
+    if not db_url.startswith("sqlite:///"):
+        raise ValueError(f"Only sqlite DATABASE_URL is supported, got {db_url!r}")
+    return Settings(
+        openrouter_api_key=os.getenv("OPENROUTER_API_KEY", ""),
+        openrouter_base_url=os.getenv("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1"),
+        model_name=os.getenv("MODEL_NAME", "meta-llama/llama-3.1-8b-instruct:free"),
+        llm_timeout_seconds=float(os.getenv("LLM_TIMEOUT_SECONDS", "30")),
+        embedding_model=os.getenv("EMBEDDING_MODEL", "all-MiniLM-L6-v2"),
+        chroma_path=_resolve(os.getenv("CHROMA_PATH", "./storage/chroma")),
+        decisions_db=_resolve(db_url.removeprefix("sqlite:///")),
+        log_level=os.getenv("LOG_LEVEL", "INFO"),
+        confidence_threshold=float(os.getenv("CONFIDENCE_THRESHOLD", "0.80")),
+        retrieval_top_k=int(os.getenv("RETRIEVAL_TOP_K", "5")),
+    )

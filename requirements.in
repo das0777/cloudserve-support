@@ -1,0 +1,16 @@
+# Direct dependencies, loosely bounded. requirements.txt is the exact lock generated from this
+# file (pip freeze in a clean Python 3.12 venv) and is what the README installs.
+#
+# Deliberate choices (see docs/decisions.md):
+# - Embeddings: Chroma's built-in all-MiniLM-L6-v2 (ONNX runtime) instead of
+#   sentence-transformers, so the install does not pull PyTorch (~2 GB with CUDA on Linux).
+# - Model access: the OpenAI SDK pointed at OpenRouter's OpenAI-compatible endpoint.
+# - No LangChain/LangGraph yet: the pipeline is a fixed sequence with routing in plain code.
+
+chromadb>=1.0,<2
+numpy>=1.26,<3
+scikit-learn>=1.4,<2
+openai>=1.40,<3
+python-dotenv>=1.0,<2
+pydantic>=2.6,<3
+pytest>=8,<10

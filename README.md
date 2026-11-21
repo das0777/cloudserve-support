@@ -4,8 +4,9 @@ Classifies incoming support tickets, answers the ones CloudServe's own documenta
 (with citations), and escalates the rest to a human with the context attached. Every decision is
 logged.
 
-> Status: **environment (B-01), ingest (B-02) and evaluation harness (B-05) done**; the pipeline
-> itself is a stub that escalates every ticket until the real components land. See
+> Status: **environment (B-01), ingest (B-02), evaluation harness (B-05), chunking and
+> retrieval (B-03, B-04) done**. Classification and routing are still stubbed, so every ticket
+> escalates (with the retrieved articles in its handoff). See
 > `docs/Sprint_Plan_v1_draft.md`.
 
 ## Run the evaluation
@@ -23,6 +24,22 @@ python -m evaluation.harness --input data/validation_tickets.json --output evalu
   input file itself can't be read (exit code 2).
 - The report shows results for all tickets, for tickets whose text also appears in the
   development set, and for the rest ("novel").
+
+## Search the documentation
+
+The index is built automatically on first use (a few seconds) and rebuilt whenever the docs,
+the chunking or the embedding model change. To build it or try a question by hand:
+
+```bash
+python -m cloudserve.retrieval build
+python -m cloudserve.retrieval query "my webhooks stopped arriving"
+```
+
+To compare chunking options on labelled tickets (takes about a minute on the development set):
+
+```bash
+python -m evaluation.retrieval_study --input data/development_tickets.json --output evaluation/results/retrieval_study
+```
 
 ## Try the ingest step
 

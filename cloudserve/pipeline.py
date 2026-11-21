@@ -1,9 +1,8 @@
 """The pipeline: one Ticket in, one Decision out.
 
-Week-two day one: a stub. Every ticket escalates with a fallback handoff, so the harness,
-metrics and log can be built and tested before the real components exist. Each component
-(classify, retrieve, route, generate, validate) replaces one stub step as it lands; the
-Decision shape stays the same, so the harness never changes.
+Built up one component at a time; the Decision shape stays the same, so the harness never
+changes. Done so far: retrieve. Still stubbed: classify, route, generate, validate, so every
+ticket escalates, now with the retrieved articles in its handoff.
 """
 from __future__ import annotations
 
@@ -11,6 +10,7 @@ from dataclasses import asdict, dataclass, field
 
 from cloudserve.config import Settings
 from cloudserve.ingest import IngestFailure, Ticket
+from cloudserve.retrieval import RetrievalError, Retriever
 
 AUTO_RESPOND = "auto_respond"
 ESCALATE = "escalate"
@@ -68,18 +68,61 @@ def escalation_for_error(ticket_id: str, channel: str, exc: Exception) -> Decisi
 class Pipeline:
     """Runs every step for one ticket. Steps are swapped in as they are built."""
 
-    VERSION = "0.1-stub"
+    VERSION = "0.2-retrieval"
 
-    def __init__(self, settings: Settings):
+    def __init__(self, settings: Settings, retriever: Retriever | None = None):
         self.settings = settings
+        self._retriever = retriever
+        self._retriever_error: str | None = None
+
+    @property
+    def retriever(self) -> Retriever | None:
+        """Built once on first use. If the index can't be built, every ticket escalates
+        with that reason instead of the run failing (FR-12)."""
+        if self._retriever is None and self._retriever_error is None:
+            try:
+                r = Retriever(self.settings)
+                r.build()
+                self._retriever = r
+            except (RetrievalError, ValueError, OSError) as e:
+                self._retriever_error = str(e)
+        return self._retriever
+
+    def components(self) -> dict:
+        c = {"pipeline": self.VERSION}
+        r = self._retriever
+        if r is not None:
+            c["retriever"] = {"version": r.VERSION, "strategy": r.strategy,
+                              "index": r.collection_name, "top_k": self.settings.retrieval_top_k,
+                              "min_score": r.min_score}
+        return c
 
     def process(self, ticket: Ticket) -> Decision:
+        passages, degraded, uncertainty = [], None, ["No classification yet."]
+        retriever = self.retriever
+        if retriever is None:
+            degraded = "retrieval unavailable"
+            uncertainty.append(f"Documentation search unavailable: {self._retriever_error}")
+        else:
+            try:
+                passages = retriever.retrieve(ticket.text)
+            except RetrievalError as e:
+                degraded = "retrieval unavailable"
+                uncertainty.append(f"Documentation search failed: {e}")
+        if retriever is not None and not passages and degraded is None:
+            uncertainty.append("No documentation article matched this ticket.")
         return Decision(
             ticket_id=ticket.ticket_id,
             action=ESCALATE,
-            reason="Escalated: automated answering is not built yet (stub pipeline).",
+            reason="Escalated: automated answering is not built yet (classification and "
+                   "routing still stubbed).",
+            retrieved=[p.log_dict() for p in passages],
             channel=ticket.channel,
             ingest_issues=list(ticket.issues),
-            handoff={"summary": ticket.text[:200], "uncertainty": "No classification yet."},
-            components={"pipeline": self.VERSION},
+            degraded=degraded,
+            handoff={"summary": ticket.text[:200],
+                     "articles": [{"doc_id": p.doc_id, "title": p.title, "score": p.score}
+                                  for p in passages] or "none found",
+                     "uncertainty": " ".join(uncertainty)},
+            components=self.components(),
         )

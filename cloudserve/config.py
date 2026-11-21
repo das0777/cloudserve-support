@@ -31,6 +31,8 @@ class Settings:
     log_level: str
     confidence_threshold: float
     retrieval_top_k: int
+    retrieval_min_score: float
+    chunk_strategy: str
 
     @property
     def has_api_key(self) -> bool:
@@ -59,4 +61,6 @@ def load_settings(env_file: Path | None = None) -> Settings:
         log_level=os.getenv("LOG_LEVEL", "INFO"),
         confidence_threshold=float(os.getenv("CONFIDENCE_THRESHOLD", "0.80")),
         retrieval_top_k=int(os.getenv("RETRIEVAL_TOP_K", "5")),
+        retrieval_min_score=float(os.getenv("RETRIEVAL_MIN_SCORE", "0.30")),
+        chunk_strategy=os.getenv("CHUNK_STRATEGY", "section"),
     )

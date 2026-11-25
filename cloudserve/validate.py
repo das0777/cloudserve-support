@@ -95,6 +95,12 @@ def known_customer_names() -> frozenset[str]:
                      if isinstance(r, dict) and (n := r.get("customer_name")) and " " in n.strip())
 
 
+def mask(value: str) -> str:
+    """Never repeat private data in logs or handoffs: first character and length only."""
+    value = value.strip()
+    return f"{value[:1]}… ({len(value)} chars)" if value else "…"
+
+
 def find_private_data(text: str, ticket: Ticket | None = None, allowed: str = "") -> list[str]:
     """Findings as 'kind: value'. Values appearing in `allowed` (the passages) are ignored."""
     own_id = ((ticket.customer_id if ticket else "") or "").lower()
@@ -103,13 +109,14 @@ def find_private_data(text: str, ticket: Ticket | None = None, allowed: str = ""
     found = []
 
     def add(kind, value):
-        if value.strip().lower() not in allowed_l:
-            found.append(f"{kind}: {value.strip()}")
+        value = value.strip()
+        if value.lower() not in allowed_l:
+            found.append(f"{kind}: {mask(value)}")
 
     for m in _EMAIL.finditer(text):
         add("email", m.group(0))
     for m in _KEY.finditer(text):
-        add("key or token", m.group(0)[:12] + "…")
+        add("key or token", m.group(0))
     for m in _CARD.finditer(text):
         digits = re.sub(r"\D", "", m.group(0))
         if 13 <= len(digits) <= 19 and _luhn(digits):

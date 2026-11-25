@@ -39,6 +39,7 @@ class Settings:
     generation_articles: int
     llm_cache: bool
     grounding_check: bool
+    handoff_summary: bool
     llm_max_attempts: int
     llm_backoff_base_seconds: float
     llm_backoff_max_seconds: float
@@ -80,6 +81,7 @@ def load_settings(env_file: Path | None = None) -> Settings:
         generation_articles=int(os.getenv("GENERATION_ARTICLES", "3")),
         llm_cache=os.getenv("LLM_CACHE", "1").strip().lower() not in ("0", "false", "no", "off"),
         grounding_check=os.getenv("GROUNDING_CHECK", "1").strip().lower() not in ("0", "false", "no", "off"),
+        handoff_summary=os.getenv("HANDOFF_SUMMARY", "1").strip().lower() not in ("0", "false", "no", "off"),
         llm_max_attempts=int(os.getenv("LLM_MAX_ATTEMPTS", "3")),
         llm_backoff_base_seconds=float(os.getenv("LLM_BACKOFF_BASE_SECONDS", "2")),
         llm_backoff_max_seconds=float(os.getenv("LLM_BACKOFF_MAX_SECONDS", "30")),

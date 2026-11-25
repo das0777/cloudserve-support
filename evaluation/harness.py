@@ -8,6 +8,7 @@ directory:
     decisions.jsonl   one line per ticket, written as it is processed (survives a crash)
     metrics.json      every figure, machine-readable
     metrics.md        the same, readable
+    escalation_queue.json   escalations ordered by predicted urgency, then oldest first (FR-10)
 
 It never stops on a bad ticket: unreadable tickets and pipeline exceptions become logged
 escalations. It exits non-zero only if the input file itself can't be read.
@@ -25,6 +26,7 @@ from pathlib import Path
 
 from cloudserve.config import DATA_DIR, load_settings
 from cloudserve.decision_log import DecisionLog
+from cloudserve.handoff import escalation_queue
 from cloudserve.ingest import IngestFailure, load_raw, normalise
 from cloudserve.pipeline import Pipeline, escalation_for_error, escalation_for_failure
 from evaluation import metrics as M
@@ -82,13 +84,13 @@ def run(input_path: Path, output_dir: Path, dev_reference: Path = DEFAULT_DEV_RE
             t0 = time.perf_counter()
             ticket = normalise(raw, i)
             if isinstance(ticket, IngestFailure):
-                decision = escalation_for_failure(ticket)
+                decision = escalation_for_failure(ticket, raw if isinstance(raw, str) else "")
                 segs = {}
             else:
                 try:
                     decision = pipeline.process(ticket)
                 except Exception as e:  # noqa: BLE001 - one ticket must not stop the run
-                    decision = escalation_for_error(ticket.ticket_id, ticket.channel, e)
+                    decision = escalation_for_error(ticket.ticket_id, ticket.channel, e, ticket)
                 segs = {k: getattr(ticket, k) for k in M.SEGMENT_KEYS}
             decision.latency_ms = round((time.perf_counter() - t0) * 1000, 2)
 
@@ -137,6 +139,10 @@ def run(input_path: Path, output_dir: Path, dev_reference: Path = DEFAULT_DEV_RE
         },
         **M.compute_all(records, decisions_logged, database_logged),
     }
+    queue = escalation_queue([r["decision"] for r in records])
+    (output_dir / "escalation_queue.json").write_text(
+        json.dumps({"run_id": run_id, "order": "urgency (high, medium, low), then oldest first",
+                    "escalations": queue}, indent=2, ensure_ascii=False), encoding="utf-8")
     (output_dir / "metrics.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
     (output_dir / "metrics.md").write_text(render_markdown(result), encoding="utf-8")
     return result
@@ -163,7 +169,8 @@ def main(argv=None) -> int:
           f"{v['blocked_by_guardrails']} blocked, {v['errors']} errors.")
     print(f"FCR {b['first_contact_resolution']}, escalation rate {b['escalation_rate']}, "
           f"log reconciles: {g['log_reconciles']}.")
-    print(f"Results in {args.output}/ (decisions.jsonl, metrics.json, metrics.md)")
+    print(f"Results in {args.output}/ (decisions.jsonl, metrics.json, metrics.md, "
+          f"escalation_queue.json)")
     return 0
 
 

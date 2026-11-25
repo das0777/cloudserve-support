@@ -22,6 +22,8 @@ import math
 from collections import Counter, defaultdict
 from statistics import mean, median
 
+from cloudserve.handoff import missing_fields
+
 AUTO = "auto_respond"
 SEGMENT_KEYS = ("channel", "customer_tier", "customer_region", "language_fluency")
 
@@ -168,6 +170,14 @@ def governance(records, decisions_logged: int, database_logged: int | None = -1)
         "escalations_with_handoff": _ratio(
             sum(bool(r["decision"].get("handoff")) for r in records if not is_auto(r)),
             sum(not is_auto(r) for r in records)),
+        # FR-08 / T-20: every package field present and non-empty (or an explicit "none").
+        "escalations_with_complete_handoff": _ratio(
+            sum(not missing_fields(r["decision"].get("handoff"))
+                for r in records if not is_auto(r)),
+            sum(not is_auto(r) for r in records)),
+        "handoff_summaries_by_model": sum(
+            str((r["decision"].get("handoff") or {}).get("summary_source", "")).startswith("model")
+            for r in records if not is_auto(r)),
     }
 
 

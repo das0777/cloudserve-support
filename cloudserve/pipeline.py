@@ -16,6 +16,7 @@ from dataclasses import asdict, dataclass, field
 from cloudserve.classify import Classification, Classifier, ClassifierError
 from cloudserve.config import Settings
 from cloudserve.generate import GenerationResult, Generator
+from cloudserve.handoff import HandoffWriter, build_package
 from cloudserve.ingest import IngestFailure, Ticket
 from cloudserve.retrieval import RetrievalError, Retriever
 from cloudserve.routing import AUTO_RESPOND, ESCALATE, route, thresholds
@@ -51,26 +52,24 @@ class Decision:
         return asdict(self)
 
 
-def escalation_for_failure(failure: IngestFailure) -> Decision:
-    return Decision(
-        ticket_id=failure.ticket_id,
-        action=ESCALATE,
-        reason=f"Escalated: the ticket could not be read ({failure.error}).",
-        degraded="ingest failure",
-        handoff={"summary": "Unreadable ticket; see original input.",
-                 "uncertainty": "Ticket could not be parsed."},
-    )
+def escalation_for_failure(failure: IngestFailure, raw_text: str = "") -> Decision:
+    reason = f"Escalated: the ticket could not be read ({failure.error})."
+    package, _ = build_package(ticket=None, reason=reason, raw_text=raw_text,
+                               draft_note="none: the ticket could not be read",
+                               notes=["The ticket could not be parsed; see the original input."])
+    return Decision(ticket_id=failure.ticket_id, action=ESCALATE, reason=reason,
+                    degraded="ingest failure", handoff=package)
 
 
-def escalation_for_error(ticket_id: str, channel: str, exc: Exception) -> Decision:
-    return Decision(
-        ticket_id=ticket_id,
-        action=ESCALATE,
-        reason="Escalated: the system hit an unexpected error on this ticket.",
-        degraded="pipeline error",
-        error=f"{type(exc).__name__}: {exc}",
-        channel=channel,
-    )
+def escalation_for_error(ticket_id: str, channel: str, exc: Exception,
+                         ticket: Ticket | None = None) -> Decision:
+    reason = "Escalated: the system hit an unexpected error on this ticket."
+    package, _ = build_package(ticket=ticket, reason=reason,
+                               draft_note="none: processing stopped on an error",
+                               notes=[f"Internal error: {type(exc).__name__}."])
+    return Decision(ticket_id=ticket_id, action=ESCALATE, reason=reason,
+                    degraded="pipeline error", error=f"{type(exc).__name__}: {exc}",
+                    channel=channel, handoff=package)
 
 
 class Pipeline:
@@ -90,6 +89,8 @@ class Pipeline:
         self._generator_error: str | None = None
         self._validator = validator
         self._validator_error: str | None = None
+        self._handoff_writer: HandoffWriter | None = None
+        self._handoff_error: str | None = None
 
     # Components are built once on first use. If one can't be built, every ticket escalates
     # with that reason instead of the run failing (FR-12).
@@ -133,6 +134,29 @@ class Pipeline:
                 self._validator_error = f"{type(e).__name__}: {e}"
         return self._validator
 
+    @property
+    def handoff_writer(self) -> HandoffWriter | None:
+        """PR-B4 summaries share the answer step's model client and cache. Unavailable →
+        every package uses the no-model summary (T-21)."""
+        if self._handoff_writer is None and self._handoff_error is None:
+            try:
+                g = self.generator
+                self._handoff_writer = HandoffWriter(self.settings, llm=g.llm if g else None,
+                                                     cache=g.cache if g else None)
+            except (OSError, ValueError, KeyError) as e:
+                self._handoff_error = f"{type(e).__name__}: {e}"
+        return self._handoff_writer
+
+    def _package(self, ticket, cls, passages, reason, draft, draft_note, notes) -> dict:
+        package, _ = build_package(
+            ticket=ticket, reason=reason,
+            intent={"predicted": cls.intent, "confidence": cls.intent_confidence,
+                    "model_guess": cls.predicted_intent, "alternatives": cls.intent_alternatives},
+            urgency={"predicted": cls.urgency, "confidence": cls.urgency_confidence},
+            articles=[{"doc_id": p.doc_id, "title": p.title, "score": p.score} for p in passages],
+            draft=draft, draft_note=draft_note, notes=notes, writer=self.handoff_writer)
+        return package
+
     def llm_stats(self) -> dict | None:
         """Provider call counters for the run report (NFR-07)."""
         g = self._generator
@@ -157,6 +181,10 @@ class Pipeline:
         c["validator"] = ({"version": v.VERSION, "grounding_prompt": v.prompt_ref,
                            "grounding_check": self.settings.grounding_check}
                           if v is not None else None)
+        h = self._handoff_writer
+        c["handoff"] = ({"version": h.VERSION, "summary_prompt": h.prompt_ref,
+                         "model_summary": self.settings.handoff_summary}
+                        if h is not None else None)
         return c
 
     def _generate(self, ticket: Ticket, passages: list) -> tuple[GenerationResult, list]:
@@ -222,6 +250,7 @@ class Pipeline:
         passages = self._retrieve(ticket, degraded, uncertainty)
         rd = route(cls, passages, self.settings, ticket.text)
         action, reason, gen, val, draft = rd.action, rd.reason, None, None, None
+        draft_note = "none: escalated before an answer was drafted"
         if rd.action == AUTO_RESPOND:
             gen, chunks = self._generate(ticket, passages)
             if gen.ok:
@@ -241,6 +270,10 @@ class Pipeline:
                     # A blocked draft still helps the agent, unless it leaked private data.
                     if "private_data" not in failed and "validator" not in failed:
                         draft = gen.answer
+                    else:
+                        draft_note = ("withheld: the draft contained private data"
+                                      if "private_data" in failed
+                                      else "withheld: the draft could not be checked")
             else:
                 action = ESCALATE
                 reason = _GEN_REASON.get(gen.status, "Escalated: the answer step failed.")
@@ -255,6 +288,7 @@ class Pipeline:
                 if gen.unanswered_points:
                     uncertainty.append("Not covered by the docs: "
                                        + "; ".join(gen.unanswered_points) + ".")
+                draft_note = _DRAFT_NOTE.get(gen.status, "none: no usable draft")
         auto = action == AUTO_RESPOND
         return Decision(
             ticket_id=ticket.ticket_id,
@@ -277,17 +311,8 @@ class Pipeline:
             channel=ticket.channel,
             ingest_issues=list(ticket.issues),
             degraded="; ".join(degraded) or None,
-            handoff=None if auto else {
-                "summary": ticket.text[:200],
-                "why_escalated": reason,
-                "intent": {"predicted": cls.intent, "confidence": cls.intent_confidence,
-                           "model_guess": cls.predicted_intent,
-                           "alternatives": cls.intent_alternatives},
-                "urgency": {"predicted": cls.urgency, "confidence": cls.urgency_confidence},
-                "articles": [{"doc_id": p.doc_id, "title": p.title, "score": p.score}
-                             for p in passages] or "none found",
-                "draft_reply": draft,
-                "uncertainty": " ".join(uncertainty) or "none"},
+            handoff=None if auto else self._package(
+                ticket, cls, passages, reason, draft, draft_note, uncertainty),
             components=self.components(),
         )
 
@@ -311,6 +336,13 @@ _PROVIDER_CAUSE = {
 def provider_cause(kind: str | None) -> str:
     return _PROVIDER_CAUSE.get(kind or "", f"model provider problem: {kind}")
 
+
+_DRAFT_NOTE = {
+    "cannot_answer": "none: the matched documentation did not answer the ticket",
+    "invalid_output": "none: the answer step returned unusable output",
+    "invalid_citation": "withheld: the draft cited sources it was not given",
+    "provider_error": "none: the answer step was unavailable",
+}
 
 _GEN_REASON = {
     "cannot_answer": "Escalated: the matched documentation does not answer this ticket.",

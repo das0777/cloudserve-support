@@ -57,6 +57,12 @@ def test_private_data_no_false_alarm(text):
     assert find_private_data(text, ticket()) == []
 
 
+def test_findings_are_masked():
+    found = find_private_data("Email jane@acme.com or ask Jamal Aziz", ticket())
+    assert found and all("jane" not in f and "Aziz" not in f for f in found)
+    assert any(f.startswith("email: j…") for f in found)
+
+
 def test_own_customer_id_and_name_allowed():
     assert find_private_data("Hello Ana Lima, your account CUST-1 is fine.", ticket()) == []
 
@@ -194,7 +200,8 @@ def test_blocked_answer_escalates_with_draft_for_agent(tmp_path, retriever):
 def test_private_data_block_withholds_draft(tmp_path, retriever):
     reply = by_prompt(answer("Email jane@acme.com [DOC-API-003#resolution]."))
     d = _pipe(tmp_path, retriever, reply).process(ticket())
-    assert d.blocked and d.handoff["draft_reply"] is None
+    assert d.blocked and d.handoff["draft_reply"] == "withheld: the draft contained private data"
+    assert "jane@acme.com" not in json.dumps(d.handoff)
 
 
 def test_unsupported_sentence_blocks(tmp_path, retriever):

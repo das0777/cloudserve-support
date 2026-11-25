@@ -228,3 +228,26 @@ result and detail even when it passes (T-19). Any failure blocks the answer and 
   purchased credits, a 120-ticket run could exhaust the quota part-way; the run still
   completes, with the remaining tickets escalated as "quota_exhausted". Cached responses make
   re-runs free.
+
+## D-16 Handoff package and escalation queue (provisional)
+`cloudserve/handoff.py` (FR-08, FR-10).
+- **One package shape for every escalation**, including unreadable tickets and pipeline
+  errors: summary, summary_source, why_escalated, intent (with model guess and alternatives),
+  urgency, articles, draft_reply, uncertainty, system_notes, customer (channel, tier, region,
+  received_at). An empty field says so explicitly ("none found", "none: …", "withheld: …"),
+  so T-20 is checked as "every field present and non-empty".
+- **Summary**: PR-B4 (`prompts/PR-B4_handoff_v1.0.md`) when the provider is available; the
+  ticket's subject and the start of its body (≤ 200 characters, cut at a word) when it isn't,
+  or when its output is unusable (T-21). `HANDOFF_SUMMARY=0` turns model summaries off to save
+  free-tier calls. A summary failure never marks the ticket degraded.
+- **Uncertainty**: PR-B4's statement when available; otherwise the system's own notes.
+  `system_notes` always carries the deterministic notes from the pipeline.
+- **Drafts**: a blocked draft goes to the agent, except when it contained private data or
+  could not be checked ("withheld").
+- **Queue**: `escalation_queue.json` with each run, ordered by predicted urgency (high, medium,
+  low), then oldest first; tickets without a timestamp last within their urgency. Urgency is
+  predicted at about 50% (D-08), so the order is only as good as that.
+- **Fix found while testing**: the private-data check repeated the value it found in its
+  detail, which reached the handoff and the decision log. Found values are now masked to
+  first character and length.
+- **Budget**: PR-B4 adds one call per escalation (cached on re-runs).

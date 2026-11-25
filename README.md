@@ -21,7 +21,8 @@ python -m evaluation.harness --input data/validation_tickets.json --output evalu
 
 - `--input` takes any file with the ticket schema (JSON array or JSON Lines).
 - `--output` is a directory; it receives `decisions.jsonl` (one line per ticket),
-  `metrics.json` and `metrics.md`.
+  `metrics.json`, `metrics.md` and `escalation_queue.json` (escalations ordered by predicted
+  urgency, then oldest first, each with its handoff summary).
 - Every decision is also appended to the SQLite decision log (`storage/decisions.db`,
   `DATABASE_URL`). It is append-only. To read it:
 

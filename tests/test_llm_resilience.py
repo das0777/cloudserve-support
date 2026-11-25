@@ -179,8 +179,12 @@ def test_t27_dead_host_run_completes_and_escalates_with_cause(tmp_path):
     assert causes == {"provider connection", "provider circuit_open"}
     assert any("could not be reached" in e["reason"] for e in tried)
     assert any("paused after repeated provider failures" in e["reason"] for e in tried)
-    # One ticket used all its attempts; the breaker spared the rest.
-    assert llm.stats["attempts"] == 3 and llm.stats["skipped_circuit_open"] == len(tried) - 1
+    # One call used all its attempts; the breaker spared every other call (answers and
+    # handoff summaries alike), and every escalation still got a complete package.
+    assert llm.stats["attempts"] == 3
+    assert llm.stats["skipped_circuit_open"] == llm.stats["calls"] - 1
+    esc = [e for e in log if e["action"] == "escalate"]
+    assert all(e["handoff"]["summary_source"].startswith("fallback") for e in esc)
     assert m["run"]["model_calls"]["breaker_trips"] == 1
     assert "## Model provider" in (tmp_path / "metrics.md").read_text()
 

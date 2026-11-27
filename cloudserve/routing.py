@@ -56,7 +56,17 @@ _NICE = {
 
 
 def nice(intent: str) -> str:
-    return _NICE.get(intent, f"a {intent.replace('_', ' ')} question")
+    """Intent name as a phrase for reasons, e.g. 'an API usage question', 'a webhook issue'."""
+    if intent in _NICE:
+        return _NICE[intent]
+    words = intent.replace("_", " ").replace("api", "API").replace("sso", "SSO")
+    if words.endswith("help"):
+        words += " request"
+    elif not words.endswith(("question", "issue", "request", "failure")):
+        words += " question"
+    # "an" before a vowel sound, including initialisms read letter by letter ("an SSO ...").
+    article = "an" if words[:1].lower() in "aeiou" or words.startswith(("SSO", "MFA")) else "a"
+    return f"{article} {words}"
 
 
 @dataclass(frozen=True)

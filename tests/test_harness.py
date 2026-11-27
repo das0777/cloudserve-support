@@ -103,3 +103,17 @@ def test_cli_unreadable_input_exits_2(tmp_path, capsys):
 def test_cli_success(tmp_path, capsys):
     assert harness.main(["--input", str(VAL), "--output", str(tmp_path / "r"), "--limit", "5"]) == 0
     assert "Processed 5 tickets" in capsys.readouterr().out
+
+
+def test_startup_not_counted_as_ticket_latency(tmp_path):
+    m = harness.run(VAL, tmp_path, limit=5, quiet=True)
+    assert m["run"]["startup_seconds"] is not None
+    assert m["technical"]["latency_ms_max"] < 5000      # no index build inside a ticket
+
+
+def test_unparseable_line_reason_is_plain(tmp_path):
+    src = tmp_path / "x.jsonl"
+    src.write_text("{not json\n")
+    harness.run(src, tmp_path / "o", quiet=True)
+    [e] = _lines(tmp_path / "o" / "decisions.jsonl")
+    assert "not a JSON object" in e["reason"]

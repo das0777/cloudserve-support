@@ -177,3 +177,14 @@ def test_t12_sweep_uses_real_router_and_table_is_committed():
     assert routing_study.route is route            # the sweep must judge the real router
     table = (REPO_ROOT / "docs" / "routing_sweep.md").read_text()
     assert "| Confidence ≥ | Retrieval ≥ |" in table
+
+
+@pytest.mark.parametrize("intent, phrase", [
+    ("api_usage_question", "an API usage question"), ("integration_help", "an integration help request"),
+    ("sso_configuration", "an SSO configuration question"), ("webhook_issue", "a webhook issue"),
+    ("rate_limit", "a rate limit question"), ("authentication_failure", "an authentication failure"),
+    ("rollback_request", "a rollback request"), ("security_incident", "a possible security incident"),
+])
+def test_reason_phrasing_reads_naturally(intent, phrase):
+    from cloudserve.routing import nice
+    assert nice(intent) == phrase

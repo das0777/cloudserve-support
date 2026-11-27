@@ -122,6 +122,8 @@ def normalise(raw: Any, index: int = 0) -> Ticket | IngestFailure:
     """Normalise one raw ticket. Returns IngestFailure instead of raising."""
     if not isinstance(raw, dict):
         return IngestFailure(index, _fallback_id(raw, index),
+                             "not a JSON object (an unparseable line or a bare string)"
+                             if isinstance(raw, str) else
                              f"ticket is a {type(raw).__name__}, expected an object")
     try:
         issues: list[str] = []

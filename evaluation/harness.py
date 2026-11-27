@@ -53,6 +53,7 @@ def run(input_path: Path, output_dir: Path, dev_reference: Path = DEFAULT_DEV_RE
         limit: int | None = None, pipeline: Pipeline | None = None, quiet: bool = False) -> dict:
     settings = load_settings()
     pipeline = pipeline or Pipeline(settings)
+    startup_seconds = pipeline.warm_up() if hasattr(pipeline, "warm_up") else None
     raw_tickets = load_raw(input_path)  # raises only if the whole file is unreadable
     if limit:
         raw_tickets = raw_tickets[:limit]
@@ -131,6 +132,7 @@ def run(input_path: Path, output_dir: Path, dev_reference: Path = DEFAULT_DEV_RE
             "tickets_in_file": len(raw_tickets),
             "duration_seconds": round(time.time() - started, 2),
             "pipeline_version": pipeline.VERSION,
+            "startup_seconds": startup_seconds,
             "settings": settings.public_dict(),
             "decision_db": str(settings.decisions_db),
             "decision_db_error": db_error,

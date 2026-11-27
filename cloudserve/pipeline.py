@@ -157,6 +157,16 @@ class Pipeline:
             draft=draft, draft_note=draft_note, notes=notes, writer=self.handoff_writer)
         return package
 
+    def warm_up(self) -> float:
+        """Build or load every component before the first ticket, so start-up time (index
+        build, classifier training) is not counted as one ticket's latency. Never raises:
+        a component that can't start is reported per ticket, as before. Returns seconds."""
+        import time
+        t0 = time.perf_counter()
+        for name in ("classifier", "retriever", "generator", "validator", "handoff_writer"):
+            getattr(self, name, None)
+        return round(time.perf_counter() - t0, 2)
+
     def llm_stats(self) -> dict | None:
         """Provider call counters for the run report (NFR-07)."""
         g = self._generator

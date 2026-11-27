@@ -9,8 +9,17 @@ __pycache__/
 
 # Generated at runtime
 storage/
-evaluation/results/
+# Run outputs: only the runs and studies kept as evidence are committed
+evaluation/results/*
+!evaluation/results/README.md
+!evaluation/results/validation_nemotron_v1.1/
+!evaluation/results/validation_nemotron_v1.2/
+!evaluation/results/retrieval_study/
+!evaluation/results/classifier_study/
+!evaluation/results/routing_study/
 .cache/
 
 # OS
 .DS_Store
+*.egg-info/
+build/

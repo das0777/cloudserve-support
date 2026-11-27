@@ -64,9 +64,25 @@ def chunks_for(retriever, *doc_ids):
 
 def test_prompt_loaded_by_id_with_version():
     p = prompts.load("PR-B3")
-    assert (p.id, p.version) == ("PR-B3", "1.0")
+    assert (p.id, p.version) == ("PR-B3", "1.2")              # newest version wins
+    assert prompts.load("PR-B3", "1.0").max_tokens == 700     # older versions stay loadable
+    assert p.max_tokens == 3000
     assert p.placeholders() == {"channel", "subject", "body", "passages"}
     assert "Use only facts stated in the <passage> blocks" in p.system
+
+
+@pytest.mark.parametrize("prompt_id", ["PR-B3", "PR-B4", "PR-B5"])
+def test_newer_prompt_versions_keep_every_earlier_rule(prompt_id):
+    """A revision may add or clarify rules, never silently drop one."""
+    import re
+    versions = sorted({p.version for p in (prompts.parse(f.read_text())
+                       for f in prompts.PROMPTS_DIR.glob(f"{prompt_id}_*.md"))},
+                      key=lambda v: tuple(int(x) for x in v.split(".")))
+    for older, newer in zip(versions, versions[1:]):
+        old_rules = re.findall(r"^\d+\. .+$", prompts.load(prompt_id, older).system, re.M)
+        new_system = prompts.load(prompt_id, newer).system
+        for rule in old_rules:
+            assert rule in new_system, (prompt_id, older, newer, rule)
 
 
 def test_prompt_render_requires_every_placeholder():
@@ -246,8 +262,8 @@ def test_pipeline_answered_ticket(tmp_path, retriever):
     d = _pipeline(tmp_path, retriever, by_prompt(_cite_first_supplied)).process(ticket())
     assert d.action == "auto_respond" and d.answer.endswith(AUTOMATION_NOTICE)
     assert d.citations == ["DOC-API-003"] and d.handoff is None
-    assert d.generation["status"] == "answered" and d.generation["prompt"] == "PR-B3 v1.0"
-    assert d.components["generator"]["prompt"] == "PR-B3 v1.0"
+    assert d.generation["status"] == "answered" and d.generation["prompt"] == "PR-B3 v1.2"
+    assert d.components["generator"]["prompt"] == "PR-B3 v1.2"
 
 
 def test_t14_pipeline_cannot_answer_escalates_with_points(tmp_path, retriever):

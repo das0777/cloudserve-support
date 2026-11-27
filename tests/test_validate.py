@@ -121,6 +121,12 @@ def test_t17_refund_claim_blocked(tmp_path):
 
 # -- T-18 grounding --------------------------------------------------------------------
 
+def test_citation_after_full_stop_stays_with_its_sentence():
+    s = split_sentences("Open the revisions page. [DOC-D-2#resolution] Pick the healthy one. [DOC-D-2#r] [DOC-D-2#n]")
+    assert s == ["Open the revisions page [DOC-D-2#resolution].",
+                 "Pick the healthy one [DOC-D-2#r] [DOC-D-2#n]."]
+
+
 def test_split_sentences_handles_lists_and_citations():
     s = split_sentences("First do A [X#r]. Then B.\n1. Step one [X#r].\n- Step two.")
     assert s == ["First do A [X#r].", "Then B.", "Step one [X#r].", "Step two."]

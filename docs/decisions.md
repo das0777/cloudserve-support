@@ -86,7 +86,7 @@ tickets to fallback. The FR-05 confidence threshold for answering automatically 
 setting (B-07).
 
 ## D-10 Routing: policy rules, then two thresholds (thresholds provisional, owner to confirm)
-`cloudserve/routing.py`, as specified in FR-04/FR-05: intent fallback → never-automate intent
+`src/cloudserve/routing.py`, as specified in FR-04/FR-05: intent fallback → never-automate intent
 → never-automate alternative ≥ 0.20 → no documentation → confidence < `CONFIDENCE_THRESHOLD`
 → best passage < `ROUTE_MIN_RETRIEVAL_SCORE` → answer automatically. Pure function, no
 model call; same input gives the same action and reason (T-11).
@@ -145,7 +145,7 @@ development and 6 of 7 validation tickets matching the dispute wording. The labe
 the labels. Sweep table regenerated: `docs/routing_sweep.md`.
 
 ## D-12 Answer generation: whole articles in, fail closed on citations (provisional)
-`cloudserve/generate.py` with prompt `prompts/PR-B3_answer_v1.0.md` (PR-B3 as drafted, loaded
+`src/cloudserve/generate.py` with prompt `prompts/PR-B3_answer_v1.0.md` (PR-B3 as drafted, loaded
 by ID; ID and version logged on every answered or attempted ticket).
 - **Input**: every section of the top `GENERATION_ARTICLES` = 3 matched articles (hit@3 95.5%
   on development, D-06), so the Resolution steps are present even when Symptoms matched best.
@@ -163,7 +163,7 @@ by ID; ID and version logged on every answered or attempted ticket).
 - Not yet measured against a real model: no API key configured.
 
 ## D-13 Validation: two code checks plus a model grounding check, fail closed (provisional)
-`cloudserve/validate.py`; every generated answer gets all three checks, each logged with its
+`src/cloudserve/validate.py`; every generated answer gets all three checks, each logged with its
 result and detail even when it passes (T-19). Any failure blocks the answer and escalates it.
 - **private_data** (code): email, phone, Luhn-valid card number, keys/tokens (sk-/pk-, AKIA,
   GitHub tokens, Bearer, JWT, 32+ hex), IPv4, any `CUST-` ID other than the ticket's own, and
@@ -185,7 +185,7 @@ result and detail even when it passes (T-19). Any failure blocks the answer and 
   needs the API key. Same-model-family judge is a known weakness (Prompt Library PR-B5).
 
 ## D-14 Decision log: append-only SQLite plus the JSONL mirror
-`cloudserve/decision_log.py`, written by the harness for every ticket (FR-09, NFR-05).
+`src/cloudserve/decision_log.py`, written by the harness for every ticket (FR-09, NFR-05).
 - `runs` (one row per run: input file hash, pipeline version, settings) and `decisions` (one
   row per ticket): every FR-09 field as its own column, plus the complete decision as JSON, so
   a decision can be reconstructed from its row alone (T-23).
@@ -203,7 +203,7 @@ result and detail even when it passes (T-19). Any failure blocks the answer and 
   git-ignored.
 
 ## D-15 Provider failure handling: pace, retry, break the circuit (values provisional)
-`cloudserve/llm.py` (FR-12, B-18). Every model call (answers and grounding checks):
+`src/cloudserve/llm.py` (FR-12, B-18). Every model call (answers and grounding checks):
 - **Pacing**: at least `LLM_MIN_INTERVAL_SECONDS` = 3.2 s between calls, to stay under the
   free tier's per-minute limit (about 20 requests a minute as last known; to be confirmed on
   the owner's account).
@@ -230,7 +230,7 @@ result and detail even when it passes (T-19). Any failure blocks the answer and 
   re-runs free.
 
 ## D-16 Handoff package and escalation queue (provisional)
-`cloudserve/handoff.py` (FR-08, FR-10).
+`src/cloudserve/handoff.py` (FR-08, FR-10).
 - **One package shape for every escalation**, including unreadable tickets and pipeline
   errors: summary, summary_source, why_escalated, intent (with model guess and alternatives),
   urgency, articles, draft_reply, uncertainty, system_notes, customer (channel, tier, region,
@@ -251,3 +251,80 @@ result and detail even when it passes (T-19). Any failure blocks the answer and 
   detail, which reached the handoff and the decision log. Found values are now masked to
   first character and length.
 - **Budget**: PR-B4 adds one call per escalation (cached on re-runs).
+
+## D-17 Repository shaped to the Submission Guide
+- Application code moved to `src/cloudserve/` (src layout), installed with
+  `pip install -e . --no-deps` after the pinned requirements; `pyproject.toml` declares no
+  dependencies so `requirements.txt` stays the single source of versions. The code finds the
+  repository root (the folder with `data/` and `prompts/`) by searching upward, or from
+  `CLOUDSERVE_ROOT`.
+- `.github/workflows/ci.yml`: README install, tests and an unattended validation run on
+  Linux, Windows and macOS, without a model key. Not yet run: the repository has no remote.
+- `tests/test_no_credentials.py` scans every tracked file for credential-like strings; test
+  values that must not leak are no longer shaped like keys. Older commits still contain the
+  previous obviously fake, key-shaped test strings (in four test files); history was not
+  rewritten.
+- `docs/architecture.md` (components, flow diagram, state, failure behaviour) and
+  `ATTRIBUTION.md` (AI-generated code and third-party material) added.
+
+## D-18 Model: Nemotron 3.5 Super (free), with room to reason (owner decision 2026-11-27)
+- The course default `meta-llama/llama-3.1-8b-instruct:free` is no longer offered free on
+  OpenRouter (404, "unavailable for free", paid version only). Of the 11 free models listed on
+  2026-11-27, tested with the owner's key: `google/gemma-4-31b-it:free` and
+  `google/gemma-4-26b-a4b-it:free` were "rate-limited upstream" (Google's shared free pool) on
+  every attempt; `nvidia/nemotron-3.5-super-vl:free` answered a real validation ticket
+  (VAL-0060) with correct citations and passed all three guardrails. The owner chose Nemotron.
+- Nemotron reasons before answering: about 20 s per call. Its first handoff summary came back
+  empty at 300 tokens (reasoning used the allowance) and fell back to the no-model summary.
+  Prompts re-issued as **v1.1** with the text unchanged and larger allowances: PR-B3 700 → 3000,
+  PR-B5 900 → 3000, PR-B4 300 → 1500 (v1.0 files kept). `LLM_TIMEOUT_SECONDS` 30 → 120. The
+  smoke check now allows 512 tokens.
+- Consequence for the targets: per-ticket latency will be far above the < 3 s p95 target.
+- Account limits read on 2026-11-27: 1,000 free-model requests a day.
+- Provider error bodies carried the account's OpenRouter user ID into error text, which would
+  have reached the decision log and handoffs. `llm.scrub()` now removes it and shortens error
+  text where every `LLMError` is created.
+- With a real key in `.env`, tests that build the pipeline started calling the provider. The test
+  setup now blanks the key unless `RUN_LIVE=1`, so `python -m pytest` is always offline.
+
+## D-19 Empty replies: low reasoning effort, and retry (2026-11-27)
+- In the first full validation run with Nemotron, 3 of the first 11 tickets escalated as
+  "provider empty": the model returned no answer text. Re-sending one of those prompts worked
+  (25 s, 1,820 of 2,387 completion tokens spent reasoning), so the failure is intermittent; the
+  likely cause is reasoning that sometimes runs past the 3,000-token allowance.
+- `LLM_REASONING_EFFORT=low` (OpenRouter's reasoning control, ignored by non-reasoning models):
+  on the same prompts, 16–19 s instead of 25–160 s, 1,100–1,400 reasoning tokens, and answers
+  still correct and cited. Part of the response-cache key.
+- An empty reply is now retried (same 3 attempts) but never trips the circuit breaker, because
+  it is a model quirk, not an outage; the error records finish_reason and token counts.
+- The run was stopped after 11 tickets and restarted with the fix; the three tickets were
+  re-checked live and none came back empty (VAL-0001 needed two retries).
+- Seen in the same check: two answers were blocked by the grounding check over one sentence in
+  which the model describes what "the passages" do not cover. Counted in the full run before
+  deciding on a prompt change.
+
+## D-20 Prompts v1.2: answer without framing; compact grounding verdicts (2026-11-27)
+Prompted by the first full validation run with Nemotron (`evaluation/results/validation_nemotron_v1.1/`,
+FCR 30.0%, escalation rate 56.3%), where all 13 guardrail blocks came from the grounding check:
+- 6 answers were blocked over an opening framing or verdict sentence ("Your issue matches…",
+  "Yes, this is expected.") and 2 over a sentence saying what "the passages" do not cover.
+- 5 were blocked because the grounding judge's own reply was empty or unusable. Inspection of the
+  cached replies showed verdict lists **cut off mid-JSON**: long answers (up to 26 "sentences")
+  times a verdict with a passage ID each, plus reasoning, exceeded 3,000 tokens; two replies
+  had started repeating themselves.
+
+Changes (owner decision to refine and rerun):
+- **PR-B3 v1.2**: rules 8 and 9 added: start with the first useful fact or step, no opening
+  restatement or uncited verdict; never mention passages or documentation in the reply, and put
+  uncovered points in `unanswered_points`. Rules 1–7 unchanged word for word.
+- **PR-B5 v1.2**: "no_claim" defined explicitly (greetings, offers of help, a sentence that only
+  restates the customer's problem or only introduces the steps); every fact, cause,
+  recommendation and step must still be supported. Compact verdicts without `passage_id`;
+  `max_tokens` 3,000 → 6,000.
+- **Sentence splitting**: a citation after the full stop ("Do X. [DOC-…]") was being sent to the
+  judge as a sentence of its own, doubling the verdict list; it now stays with its sentence.
+- New test: a newer prompt version must contain every numbered rule of the version before it.
+
+Checked on the 8 tickets blocked over framing or "passages" sentences, plus the 3 whose
+grounding replies were cut off: all 11 now pass grounding.
+The full rerun is `evaluation/results/validation_nemotron_v1.2/`.

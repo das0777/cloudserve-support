@@ -13,6 +13,8 @@ from evaluation import harness
 
 VAL = DATA_DIR / "validation_tickets.json"
 
+SENTINEL = "placeholder-api-key-value-for-tests"  # not a credential
+
 
 def _lines(path):
     return [json.loads(l) for l in path.read_text().splitlines() if l.strip()]
@@ -85,10 +87,10 @@ def test_t30_seen_novel_split_matches_manifest(tmp_path):
 
 
 def test_report_never_contains_api_key(tmp_path, monkeypatch):
-    monkeypatch.setenv("OPENROUTER_API_KEY", "placeholder-api-key-value-for-tests")
+    monkeypatch.setenv("OPENROUTER_API_KEY", SENTINEL)
     harness.run(VAL, tmp_path, limit=3, quiet=True)
     for name in ("metrics.json", "metrics.md", "decisions.jsonl"):
-        assert "placeholder-api-key-value-for-tests" not in (tmp_path / name).read_text()
+        assert SENTINEL not in (tmp_path / name).read_text()
 
 
 def test_cli_requires_input_and_output():

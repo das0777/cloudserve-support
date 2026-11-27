@@ -46,7 +46,7 @@ def test_model_summary_used_when_available(tmp_path):
     pkg, s = build_package(ticket=ticket(), reason="Escalated: low confidence.", intent=INTENT,
                            urgency=URG, articles=ARTS, writer=w, notes=["note A."])
     assert pkg["summary"] == "Webhooks stopped after a secret rotation."
-    assert pkg["summary_source"] == "model PR-B4 v1.0"
+    assert pkg["summary_source"] == "model PR-B4 v1.1"
     assert pkg["uncertainty"] == "Could be webhook or integration."
     assert pkg["system_notes"] == "note A."
     assert missing_fields(pkg) == []

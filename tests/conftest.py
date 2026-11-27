@@ -1,8 +1,15 @@
-"""Shared test setup: the vector index, the trained model and the decision log live in a
-temporary folder, never in storage/."""
+"""Shared test setup: offline (no real model calls), and the vector index, the trained model
+and the decision log live in a temporary folder, never in storage/."""
 import os
 
 import pytest
+
+# The suite never calls the real model provider, whatever key is in .env: a real key would make
+# tests slow and spend the free-tier quota. Set at import time, before any test module calls
+# load_settings(). load_dotenv(override=False) leaves an existing (empty) value alone.
+# Only the explicit live test keeps the key: RUN_LIVE=1 python -m pytest -m live
+if os.getenv("RUN_LIVE") != "1":
+    os.environ["OPENROUTER_API_KEY"] = ""
 
 
 @pytest.fixture(scope="session", autouse=True)

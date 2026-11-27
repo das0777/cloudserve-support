@@ -191,7 +191,9 @@ def split_sentences(text: str) -> list[str]:
         line = re.sub(r"^\s*(?:[-*•]|\d+[.)])\s+", "", line).strip()
         if not line:
             continue
-        out += [s.strip() for s in re.split(r"(?<=[.!?])\s+(?=[A-Z0-9\"'(\[])", line) if s.strip()]
+        # A citation after the full stop ("Do X. [DOC-1#r]") belongs to that sentence.
+        line = re.sub(r"([.!?])\s+((?:\[[^\]]+\]\s*)+)", lambda m: " " + m.group(2).strip() + m.group(1) + " ", line).strip()
+        out += [s.strip() for s in re.split(r"(?<=[.!?])\s+(?=[A-Z0-9\"'(])", line) if s.strip()]
     return out
 
 

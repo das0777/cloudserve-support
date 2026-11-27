@@ -10,7 +10,20 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+def _find_repo_root() -> Path:
+    """The folder holding data/ and prompts/. Searched upward from this file (src layout,
+    editable install), then from the working directory; CLOUDSERVE_ROOT overrides both."""
+    override = os.getenv("CLOUDSERVE_ROOT")
+    if override:
+        return Path(override).resolve()
+    for start in (Path(__file__).resolve(), Path.cwd().resolve()):
+        for folder in (start, *start.parents):
+            if (folder / "data").is_dir() and (folder / "prompts").is_dir():
+                return folder
+    return Path.cwd().resolve()
+
+
+REPO_ROOT = _find_repo_root()
 DATA_DIR = REPO_ROOT / "data"
 
 
@@ -45,6 +58,7 @@ class Settings:
     llm_backoff_max_seconds: float
     llm_breaker_cooldown_seconds: float
     llm_min_interval_seconds: float
+    llm_reasoning_effort: str
 
     @property
     def has_api_key(self) -> bool:
@@ -65,8 +79,8 @@ def load_settings(env_file: Path | None = None) -> Settings:
     return Settings(
         openrouter_api_key=os.getenv("OPENROUTER_API_KEY", ""),
         openrouter_base_url=os.getenv("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1"),
-        model_name=os.getenv("MODEL_NAME", "meta-llama/llama-3.1-8b-instruct:free"),
-        llm_timeout_seconds=float(os.getenv("LLM_TIMEOUT_SECONDS", "30")),
+        model_name=os.getenv("MODEL_NAME", "nvidia/nemotron-3.5-super-vl:free"),
+        llm_timeout_seconds=float(os.getenv("LLM_TIMEOUT_SECONDS", "120")),
         embedding_model=os.getenv("EMBEDDING_MODEL", "all-MiniLM-L6-v2"),
         chroma_path=_resolve(os.getenv("CHROMA_PATH", "./storage/chroma")),
         decisions_db=_resolve(db_url.removeprefix("sqlite:///")),
@@ -87,4 +101,5 @@ def load_settings(env_file: Path | None = None) -> Settings:
         llm_backoff_max_seconds=float(os.getenv("LLM_BACKOFF_MAX_SECONDS", "30")),
         llm_breaker_cooldown_seconds=float(os.getenv("LLM_BREAKER_COOLDOWN_SECONDS", "60")),
         llm_min_interval_seconds=float(os.getenv("LLM_MIN_INTERVAL_SECONDS", "3.2")),
+        llm_reasoning_effort=os.getenv("LLM_REASONING_EFFORT", "low").strip().lower(),
     )

@@ -4,12 +4,11 @@ Classifies incoming support tickets, answers the ones CloudServe's own documenta
 (with citations), and escalates the rest to a human with the context attached. Every decision is
 logged.
 
-> Status: **environment (B-01), ingest (B-02), evaluation harness (B-05), chunking and
-> retrieval (B-03, B-04), classifier (B-06), routing (B-07), answer generation (B-08) and
-> validation (B-09), decision log (B-10) done**: every step of the pipeline is in place. Without an API key in
-> `.env`, tickets routed to answer automatically escalate with "provider no_key"; the run
-> still completes. See
-> `docs/Sprint_Plan_v1_draft.md`.
+> Status: every step of the pipeline is in place (ingest, classify, retrieve, route, generate,
+> validate, hand off, log). Without an API key in `.env`, tickets routed to answer automatically
+> escalate with "no model provider key configured"; the run still completes.
+> How it fits together: [docs/architecture.md](docs/architecture.md). Design decisions:
+> [docs/decisions.md](docs/decisions.md). AI-generated code: [ATTRIBUTION.md](ATTRIBUTION.md).
 
 ## Run the evaluation
 
@@ -105,16 +104,20 @@ Run these from the repository root.
    source .venv/bin/activate        # Windows: .venv\Scripts\activate
    ```
 
-2. Install the exact dependency versions:
+2. Install the exact dependency versions, then the project itself:
 
    ```bash
    pip install -r requirements.txt
+   pip install -e . --no-deps
    ```
+
+   The second command makes the `cloudserve` package (in `src/`) importable; its
+   dependencies are already installed by the first.
 
 3. Create your configuration and add your key:
 
    ```bash
-   cp .env.example .env
+   cp .env.example .env             # Windows: copy .env.example .env
    ```
 
    Open `.env` and replace `your_key_here` with your OpenRouter key. Keep a `MODEL_NAME`
@@ -145,10 +148,11 @@ RUN_LIVE=1 python -m pytest -m live
 
 | Path | What it holds |
 |---|---|
-| `cloudserve/` | The system: config, model client, and (from week two) ingest, classify, retrieve, route, generate, validate |
-| `evaluation/` | The evaluation harness |
-| `tests/` | Test suite |
+| `src/cloudserve/` | The system: ingest, classify, retrieve, route, generate, validate, handoff, decision log, model client, pipeline |
+| `evaluation/` | The harness, metrics and report, and the retrieval / classifier / routing studies; `results/` is written by runs |
+| `tests/` | Test suite (`python -m pytest`), including a credential scan of the repository |
 | `data/` | Supplied datasets; `validation_split/` separates validation tickets that repeat development text |
 | `prompts/` | Versioned prompt files (`<ID>_<name>_v<version>.md`), loaded by ID; ID and version are written to the decision log |
 | `analysis/` | Stage 1 discovery scripts (ticket counts, effort, fluency, data profile, validation split) |
-| `docs/` | Requirements, prompt library, sprint plan, design decisions |
+| `.github/workflows/` | Continuous integration: install, tests and an unattended validation run on Linux, Windows and macOS |
+| `docs/` | Architecture, design decisions, requirements, prompt library, sprint plan, routing sweep, gate rehearsal |

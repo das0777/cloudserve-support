@@ -11,6 +11,8 @@ TICKET_KEYS = {"ticket_id", "channel", "subject", "body", "received_at", "custom
                "customer_name", "customer_tier", "customer_region", "language_fluency",
                "labels", "history"}
 
+SENTINEL = "placeholder-api-key-value-for-tests"  # not a credential
+
 
 @pytest.mark.parametrize("name,count", [
     ("development_tickets.json", 500),
@@ -38,9 +40,9 @@ def test_settings_load_without_env_file(tmp_path, monkeypatch):
 
 
 def test_public_settings_never_contain_key(monkeypatch, tmp_path):
-    monkeypatch.setenv("OPENROUTER_API_KEY", "placeholder-api-key-value-for-tests")
+    monkeypatch.setenv("OPENROUTER_API_KEY", SENTINEL)
     s = load_settings(env_file=tmp_path / "missing.env")
-    assert "placeholder-api-key-value-for-tests" not in json.dumps(s.public_dict())
+    assert SENTINEL not in json.dumps(s.public_dict())
 
 
 def test_missing_key_raises_clear_error(monkeypatch, tmp_path):
@@ -67,3 +69,8 @@ def test_env_file_is_ignored():
 def test_live_model_call():
     r = LLMClient(load_settings()).complete("Be terse.", "Say: ok", max_tokens=5)
     assert r.text
+
+
+@pytest.mark.skipif(os.getenv("RUN_LIVE") == "1", reason="live runs keep the key")
+def test_suite_runs_offline_even_with_a_key_in_env_file():
+    assert load_settings().has_api_key is False

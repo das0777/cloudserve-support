@@ -98,7 +98,7 @@ def test_transient_failures_are_retried(kind):
     assert c.complete("s", "u").text == "ok" and c.stats["retries"] == 1
 
 
-@pytest.mark.parametrize("kind", ["bad_request", "empty"])
+@pytest.mark.parametrize("kind", ["bad_request"])
 def test_non_transient_failures_not_retried_and_do_not_trip(kind):
     c, _ = client([LLMError(kind, "x"), "ok"])
     with pytest.raises(LLMError) as e:
@@ -202,3 +202,51 @@ def test_grounding_provider_failure_is_degraded_not_a_content_block(tmp_path):
     d = p.process(t)
     assert d.action == "escalate" and d.blocked and d.degraded == "provider rate_limited"
     assert "could not be checked" in d.reason and "rate-limiting" in d.reason
+
+
+def test_error_text_never_carries_the_account_user_id():
+    body = {"error": {"message": "Provider returned error", "code": 429},
+            "user_id": "user_3AbcdefGhijklmnopQrstu"}
+    e = classify_error(_status_error(openai.RateLimitError, 429, body=body))
+    text = str(e)
+    assert "user_3Abcdef" not in text and "user_id" not in text
+    assert e.kind == "rate_limited"
+    long = LLMError("provider", "x" * 5000)
+    assert len(str(long)) < 400
+
+
+# -- empty replies and reasoning effort (D-19) -----------------------------------------
+
+def test_empty_reply_is_retried():
+    c, _ = client([LLMError("empty", "no text"), "answer"])
+    assert c.complete("s", "u").text == "answer" and c.stats["retries"] == 1
+
+
+def test_repeated_empty_replies_fail_without_pausing_other_calls():
+    e = LLMError("empty", "no text")
+    c, _ = client([e, e, e, "next ticket ok"], llm_max_attempts=3)
+    with pytest.raises(LLMError) as err:
+        c.complete("s", "u")
+    assert err.value.kind == "empty" and not c.circuit_open and c.stats["breaker_trips"] == 0
+    assert c.complete("s", "u").text == "next ticket ok"
+
+
+def test_reasoning_effort_sent_to_provider_and_part_of_cache_key():
+    c, _ = client([], llm_reasoning_effort="low")
+    kw = c.request_kwargs("s", "u", 100)
+    assert kw["extra_body"] == {"reasoning": {"effort": "low"}} and kw["temperature"] == 0
+    off, _ = client([], llm_reasoning_effort="")
+    assert "extra_body" not in off.request_kwargs("s", "u", 100)
+    assert c.cache_tag != off.cache_tag
+
+
+def test_empty_reply_error_says_why():
+    from types import SimpleNamespace as NS
+    c, _ = client([])
+    resp = NS(choices=[NS(message=NS(content=""), finish_reason="length")], model="m",
+              usage=NS(completion_tokens=3000, completion_tokens_details=NS(reasoning_tokens=3000)))
+    c._client = NS(chat=NS(completions=NS(create=lambda **kw: resp)))
+    with pytest.raises(LLMError) as err:
+        LLMClient._send(c, "s", "u", 3000)
+    assert err.value.kind == "empty" and "finish_reason=length" in str(err.value)
+    assert "reasoning tokens=3000" in str(err.value)

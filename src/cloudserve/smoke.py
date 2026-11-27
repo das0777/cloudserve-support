@@ -48,7 +48,7 @@ def check_llm() -> bool:
         r = LLMClient(settings).complete(
             system="You are a terse assistant.",
             user="Reply with exactly the words: environment ready",
-            max_tokens=10,
+            max_tokens=512,   # room for reasoning models to think before replying
         )
         print(f"  [ok]   model: {r.model} replied {r.text!r} ({time.time() - t:.1f}s)")
         return True

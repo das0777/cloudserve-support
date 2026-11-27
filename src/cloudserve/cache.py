@@ -57,7 +57,8 @@ def cached_complete(llm, cache: ResponseCache, prompt, model_name: str, system: 
     """One model call through the cache. Returns (text, served_from_cache). Raises LLMError
     from the client on failure; failures are not cached."""
     key = ResponseCache.key(prompt=prompt.id, version=prompt.version, model=model_name,
-                            system=system, user=user, max_tokens=prompt.max_tokens)
+                            system=system, user=user, max_tokens=prompt.max_tokens,
+                            request=getattr(llm, "cache_tag", ""))
     hit = cache.get(key)
     if hit is not None:
         return hit["text"], True

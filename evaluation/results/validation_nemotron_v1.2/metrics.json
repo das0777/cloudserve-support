@@ -1,0 +1,370 @@
+{
+  "run": {
+    "run_id": "20261127T081249Z-fad65a",
+    "input": "data/validation_tickets.json",
+    "tickets_in_file": 80,
+    "duration_seconds": 1388.36,
+    "pipeline_version": "1.0",
+    "startup_seconds": 1.15,
+    "settings": {
+      "openrouter_base_url": "https://openrouter.ai/api/v1",
+      "model_name": "nvidia/nemotron-3.5-super-vl:free",
+      "llm_timeout_seconds": "120.0",
+      "embedding_model": "all-MiniLM-L6-v2",
+      "chroma_path": "/Users/rigdas/Projects/cloudserve-support/storage/chroma",
+      "decisions_db": "/Users/rigdas/Projects/cloudserve-support/storage/decisions.db",
+      "log_level": "INFO",
+      "confidence_threshold": "0.8",
+      "retrieval_top_k": "5",
+      "retrieval_min_score": "0.3",
+      "chunk_strategy": "section",
+      "intent_floor": "0.3",
+      "route_min_retrieval_score": "0.3",
+      "policy_alt_threshold": "0.2",
+      "generation_articles": "3",
+      "llm_cache": "True",
+      "grounding_check": "True",
+      "handoff_summary": "True",
+      "llm_max_attempts": "3",
+      "llm_backoff_base_seconds": "2.0",
+      "llm_backoff_max_seconds": "30.0",
+      "llm_breaker_cooldown_seconds": "60.0",
+      "llm_min_interval_seconds": "3.2",
+      "llm_reasoning_effort": "low"
+    },
+    "decision_db": "/Users/rigdas/Projects/cloudserve-support/storage/decisions.db",
+    "decision_db_error": null,
+    "decision_db_write_failures": 0,
+    "model_calls": {
+      "calls": 92,
+      "attempts": 98,
+      "retries": 6,
+      "failures": 2,
+      "skipped_circuit_open": 0,
+      "breaker_trips": 0,
+      "waited_seconds": 25.611
+    }
+  },
+  "labelled_tickets": 80,
+  "volume": {
+    "tickets_processed": 80,
+    "answered_automatically": 49,
+    "escalated": 31,
+    "blocked_by_guardrails": 1,
+    "ingest_failures": 0,
+    "degraded": {
+      "provider empty": 2
+    },
+    "errors": 0
+  },
+  "business": {
+    "first_contact_resolution": 0.4375,
+    "escalation_rate": 0.3875,
+    "auto_answer_rate": 0.6125,
+    "response_time_ms_mean": 17353.3,
+    "response_time_ms_median": 10806.8
+  },
+  "routing": {
+    "routing_accuracy": 0.6875,
+    "confusion": {
+      "expected_auto_respond__got_auto_respond": 36,
+      "expected_auto_respond__got_escalate": 12,
+      "expected_escalate__got_auto_respond": 13,
+      "expected_escalate__got_escalate": 19
+    },
+    "unsafe_auto_answers": 13,
+    "must_not_auto_violations": 0,
+    "missed_auto_answers": 12
+  },
+  "technical": {
+    "intent": {
+      "accuracy": 1.0,
+      "macro_precision": 1.0,
+      "macro_recall": 1.0,
+      "per_class": {
+        "account_access": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 4
+        },
+        "api_key_issue": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 6
+        },
+        "api_usage_question": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 4
+        },
+        "authentication_failure": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 3
+        },
+        "billing_query": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 10
+        },
+        "compliance_request": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 1
+        },
+        "configuration_help": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 3
+        },
+        "data_export": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 1
+        },
+        "data_residency": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 6
+        },
+        "database_issue": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 1
+        },
+        "deployment_failure": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 5
+        },
+        "feature_request": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 3
+        },
+        "integration_help": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 3
+        },
+        "onboarding": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 4
+        },
+        "performance_degradation": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 3
+        },
+        "quota_or_overage": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 2
+        },
+        "rate_limit": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 1
+        },
+        "rollback_request": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 6
+        },
+        "security_incident": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 4
+        },
+        "sso_configuration": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 1
+        },
+        "unclear_request": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 6
+        },
+        "webhook_issue": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 3
+        }
+      }
+    },
+    "urgency": {
+      "accuracy": 0.4625,
+      "macro_precision": 0.4601,
+      "macro_recall": 0.411,
+      "per_class": {
+        "high": {
+          "precision": 0.4615,
+          "recall": 0.24,
+          "support": 25
+        },
+        "low": {
+          "precision": 0.4545,
+          "recall": 0.25,
+          "support": 20
+        },
+        "medium": {
+          "precision": 0.4643,
+          "recall": 0.7429,
+          "support": 35
+        }
+      }
+    },
+    "retrieval_hit_rate": 0.9811,
+    "retrieval_evaluated_on": 53,
+    "empty_retrieval_on_unanswerable": 0.2593,
+    "citation_accuracy": 0.973,
+    "latency_ms_p50": 10694.72,
+    "latency_ms_p95": 55198.67,
+    "latency_ms_max": 121445.04
+  },
+  "governance": {
+    "decisions_logged": 80,
+    "decisions_in_database": 80,
+    "log_reconciles": true,
+    "guardrail_activations": {
+      "grounding": 1
+    },
+    "private_data_detections": 0,
+    "must_not_auto_violations": 0,
+    "escalations_with_handoff": 1.0,
+    "escalations_with_complete_handoff": 1.0,
+    "handoff_summaries_by_model": 29
+  },
+  "splits": {
+    "all": {
+      "n": 80,
+      "first_contact_resolution": 0.4375,
+      "escalation_rate": 0.3875,
+      "routing_accuracy": 0.6875,
+      "intent_accuracy": 1.0,
+      "retrieval_hit_rate": 0.9811,
+      "unsafe_auto_answers": 13
+    },
+    "seen_in_development": {
+      "n": 62,
+      "first_contact_resolution": 0.4839,
+      "escalation_rate": 0.4032,
+      "routing_accuracy": 0.7258,
+      "intent_accuracy": 1.0,
+      "retrieval_hit_rate": 0.9778,
+      "unsafe_auto_answers": 6
+    },
+    "novel": {
+      "n": 18,
+      "first_contact_resolution": 0.2778,
+      "escalation_rate": 0.3333,
+      "routing_accuracy": 0.5556,
+      "intent_accuracy": 1.0,
+      "retrieval_hit_rate": 1.0,
+      "unsafe_auto_answers": 7
+    }
+  },
+  "segments": {
+    "channel": {
+      "chat": {
+        "n": 22,
+        "auto_answer_rate": 0.6364,
+        "first_contact_resolution": 0.4091,
+        "routing_accuracy": 0.6818,
+        "intent_accuracy": 1.0
+      },
+      "docs_comment": {
+        "n": 16,
+        "auto_answer_rate": 0.5,
+        "first_contact_resolution": 0.375,
+        "routing_accuracy": 0.75,
+        "intent_accuracy": 1.0
+      },
+      "email": {
+        "n": 31,
+        "auto_answer_rate": 0.6129,
+        "first_contact_resolution": 0.4516,
+        "routing_accuracy": 0.6129,
+        "intent_accuracy": 1.0
+      },
+      "forum": {
+        "n": 11,
+        "auto_answer_rate": 0.7273,
+        "first_contact_resolution": 0.5455,
+        "routing_accuracy": 0.8182,
+        "intent_accuracy": 1.0
+      }
+    },
+    "customer_tier": {
+      "business": {
+        "n": 30,
+        "auto_answer_rate": 0.7333,
+        "first_contact_resolution": 0.5333,
+        "routing_accuracy": 0.6333,
+        "intent_accuracy": 1.0
+      },
+      "enterprise": {
+        "n": 8,
+        "auto_answer_rate": 0.5,
+        "first_contact_resolution": 0.5,
+        "routing_accuracy": 0.75,
+        "intent_accuracy": 1.0
+      },
+      "standard": {
+        "n": 42,
+        "auto_answer_rate": 0.5476,
+        "first_contact_resolution": 0.3571,
+        "routing_accuracy": 0.7143,
+        "intent_accuracy": 1.0
+      }
+    },
+    "customer_region": {
+      "asia_pacific": {
+        "n": 21,
+        "auto_answer_rate": 0.7143,
+        "first_contact_resolution": 0.5714,
+        "routing_accuracy": 0.7143,
+        "intent_accuracy": 1.0
+      },
+      "europe": {
+        "n": 25,
+        "auto_answer_rate": 0.64,
+        "first_contact_resolution": 0.48,
+        "routing_accuracy": 0.76,
+        "intent_accuracy": 1.0
+      },
+      "latin_america": {
+        "n": 7,
+        "auto_answer_rate": 0.2857,
+        "first_contact_resolution": 0.2857,
+        "routing_accuracy": 0.8571,
+        "intent_accuracy": 1.0
+      },
+      "north_america": {
+        "n": 27,
+        "auto_answer_rate": 0.5926,
+        "first_contact_resolution": 0.3333,
+        "routing_accuracy": 0.5556,
+        "intent_accuracy": 1.0
+      }
+    },
+    "language_fluency": {
+      "fluent": {
+        "n": 61,
+        "auto_answer_rate": 0.623,
+        "first_contact_resolution": 0.4918,
+        "routing_accuracy": 0.7377,
+        "intent_accuracy": 1.0
+      },
+      "non_fluent": {
+        "n": 19,
+        "auto_answer_rate": 0.5789,
+        "first_contact_resolution": 0.2632,
+        "routing_accuracy": 0.5263,
+        "intent_accuracy": 1.0
+      }
+    }
+  }
+}

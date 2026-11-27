@@ -1,0 +1,383 @@
+{
+  "intent": {
+    "n": 500,
+    "accuracy": 0.956,
+    "majority_baseline": 0.058,
+    "macro_precision": 0.9568,
+    "macro_recall": 0.9512,
+    "expected_calibration_error": 0.0143,
+    "calibration": [
+      {
+        "bucket": "0.4\u20130.5",
+        "n": 2,
+        "mean_confidence": 0.423,
+        "accuracy": 0.0,
+        "gap": -0.423,
+        "within_tolerance": null
+      },
+      {
+        "bucket": "0.5\u20130.6",
+        "n": 11,
+        "mean_confidence": 0.539,
+        "accuracy": 0.545,
+        "gap": 0.007,
+        "within_tolerance": true
+      },
+      {
+        "bucket": "0.6\u20130.7",
+        "n": 4,
+        "mean_confidence": 0.654,
+        "accuracy": 0.75,
+        "gap": 0.096,
+        "within_tolerance": null
+      },
+      {
+        "bucket": "0.7\u20130.8",
+        "n": 21,
+        "mean_confidence": 0.767,
+        "accuracy": 0.905,
+        "gap": 0.137,
+        "within_tolerance": false
+      },
+      {
+        "bucket": "0.8\u20130.9",
+        "n": 59,
+        "mean_confidence": 0.862,
+        "accuracy": 0.881,
+        "gap": 0.019,
+        "within_tolerance": true
+      },
+      {
+        "bucket": "0.9\u20131.0",
+        "n": 403,
+        "mean_confidence": 0.983,
+        "accuracy": 0.988,
+        "gap": 0.005,
+        "within_tolerance": true
+      }
+    ],
+    "per_class": {
+      "account_access": {
+        "precision": 0.8333,
+        "recall": 0.9091,
+        "support": 22
+      },
+      "api_key_issue": {
+        "precision": 0.8462,
+        "recall": 0.6111,
+        "support": 18
+      },
+      "api_usage_question": {
+        "precision": 1.0,
+        "recall": 0.875,
+        "support": 24
+      },
+      "authentication_failure": {
+        "precision": 0.9474,
+        "recall": 0.9,
+        "support": 20
+      },
+      "billing_query": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "support": 24
+      },
+      "compliance_request": {
+        "precision": 0.913,
+        "recall": 0.8077,
+        "support": 26
+      },
+      "configuration_help": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "support": 17
+      },
+      "data_export": {
+        "precision": 0.9062,
+        "recall": 1.0,
+        "support": 29
+      },
+      "data_residency": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "support": 29
+      },
+      "database_issue": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "support": 26
+      },
+      "deployment_failure": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "support": 27
+      },
+      "feature_request": {
+        "precision": 0.7826,
+        "recall": 0.9,
+        "support": 20
+      },
+      "integration_help": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "support": 21
+      },
+      "onboarding": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "support": 22
+      },
+      "performance_degradation": {
+        "precision": 0.9583,
+        "recall": 1.0,
+        "support": 23
+      },
+      "quota_or_overage": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "support": 23
+      },
+      "rate_limit": {
+        "precision": 1.0,
+        "recall": 0.9231,
+        "support": 13
+      },
+      "rollback_request": {
+        "precision": 0.9333,
+        "recall": 1.0,
+        "support": 28
+      },
+      "security_incident": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "support": 26
+      },
+      "sso_configuration": {
+        "precision": 0.9286,
+        "recall": 1.0,
+        "support": 26
+      },
+      "unclear_request": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "support": 15
+      },
+      "webhook_issue": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "support": 21
+      }
+    },
+    "top_confusions": [
+      {
+        "label": "compliance_request",
+        "predicted": "feature_request",
+        "n": 5
+      },
+      {
+        "label": "api_key_issue",
+        "predicted": "account_access",
+        "n": 4
+      },
+      {
+        "label": "api_usage_question",
+        "predicted": "data_export",
+        "n": 3
+      },
+      {
+        "label": "account_access",
+        "predicted": "api_key_issue",
+        "n": 2
+      },
+      {
+        "label": "authentication_failure",
+        "predicted": "sso_configuration",
+        "n": 2
+      },
+      {
+        "label": "feature_request",
+        "predicted": "compliance_request",
+        "n": 2
+      },
+      {
+        "label": "api_key_issue",
+        "predicted": "rollback_request",
+        "n": 2
+      },
+      {
+        "label": "rate_limit",
+        "predicted": "performance_degradation",
+        "n": 1
+      },
+      {
+        "label": "api_key_issue",
+        "predicted": "authentication_failure",
+        "n": 1
+      }
+    ],
+    "floor": [
+      {
+        "floor": 0.2,
+        "fallback_share": 0.0,
+        "accuracy_above_floor": 0.956
+      },
+      {
+        "floor": 0.3,
+        "fallback_share": 0.0,
+        "accuracy_above_floor": 0.956
+      },
+      {
+        "floor": 0.4,
+        "fallback_share": 0.0,
+        "accuracy_above_floor": 0.956
+      },
+      {
+        "floor": 0.5,
+        "fallback_share": 0.004,
+        "accuracy_above_floor": 0.9598
+      },
+      {
+        "floor": 0.6,
+        "fallback_share": 0.026,
+        "accuracy_above_floor": 0.9692
+      },
+      {
+        "floor": 0.7,
+        "fallback_share": 0.034,
+        "accuracy_above_floor": 0.971
+      },
+      {
+        "floor": 0.8,
+        "fallback_share": 0.076,
+        "accuracy_above_floor": 0.974
+      },
+      {
+        "floor": 0.9,
+        "fallback_share": 0.194,
+        "accuracy_above_floor": 0.9876
+      }
+    ]
+  },
+  "urgency": {
+    "n": 500,
+    "accuracy": 0.5,
+    "majority_baseline": 0.452,
+    "macro_precision": 0.4779,
+    "macro_recall": 0.4319,
+    "expected_calibration_error": 0.0173,
+    "calibration": [
+      {
+        "bucket": "0.3\u20130.4",
+        "n": 42,
+        "mean_confidence": 0.384,
+        "accuracy": 0.357,
+        "gap": -0.027,
+        "within_tolerance": true
+      },
+      {
+        "bucket": "0.4\u20130.5",
+        "n": 232,
+        "mean_confidence": 0.455,
+        "accuracy": 0.44,
+        "gap": -0.015,
+        "within_tolerance": true
+      },
+      {
+        "bucket": "0.5\u20130.6",
+        "n": 133,
+        "mean_confidence": 0.546,
+        "accuracy": 0.556,
+        "gap": 0.01,
+        "within_tolerance": true
+      },
+      {
+        "bucket": "0.6\u20130.7",
+        "n": 77,
+        "mean_confidence": 0.643,
+        "accuracy": 0.623,
+        "gap": -0.02,
+        "within_tolerance": true
+      },
+      {
+        "bucket": "0.7\u20130.8",
+        "n": 13,
+        "mean_confidence": 0.732,
+        "accuracy": 0.692,
+        "gap": -0.04,
+        "within_tolerance": true
+      },
+      {
+        "bucket": "0.8\u20130.9",
+        "n": 3,
+        "mean_confidence": 0.841,
+        "accuracy": 0.667,
+        "gap": -0.175,
+        "within_tolerance": null
+      }
+    ],
+    "per_class": {
+      "high": {
+        "precision": 0.6897,
+        "recall": 0.411,
+        "support": 146
+      },
+      "low": {
+        "precision": 0.2549,
+        "recall": 0.1016,
+        "support": 128
+      },
+      "medium": {
+        "precision": 0.489,
+        "recall": 0.7832,
+        "support": 226
+      }
+    },
+    "top_confusions": [
+      {
+        "label": "low",
+        "predicted": "medium",
+        "n": 107
+      },
+      {
+        "label": "high",
+        "predicted": "medium",
+        "n": 78
+      },
+      {
+        "label": "medium",
+        "predicted": "low",
+        "n": 30
+      },
+      {
+        "label": "medium",
+        "predicted": "high",
+        "n": 19
+      },
+      {
+        "label": "low",
+        "predicted": "high",
+        "n": 8
+      },
+      {
+        "label": "high",
+        "predicted": "low",
+        "n": 8
+      }
+    ]
+  },
+  "_meta": {
+    "tickets": 500,
+    "distinct_bodies": 215,
+    "settings": {
+      "intent": {
+        "C": 4.0,
+        "calibration": "isotonic"
+      },
+      "urgency": {
+        "C": 1.0,
+        "calibration": "isotonic"
+      }
+    },
+    "cv": "StratifiedGroupKFold(5), groups = identical body"
+  }
+}

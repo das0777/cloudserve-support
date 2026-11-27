@@ -1,0 +1,542 @@
+{
+  "section": {
+    "evaluated_on": 357,
+    "hit@1": 0.8964,
+    "hit@3": 0.9356,
+    "hit@5": 0.9468,
+    "top1_score": {
+      "answerable": {
+        "n": 357,
+        "p10": 0.5088,
+        "p50": 0.6268,
+        "p90": 0.7427
+      },
+      "unanswerable": {
+        "n": 143,
+        "p10": 0.3012,
+        "p50": 0.6161,
+        "p90": 0.7293
+      }
+    },
+    "floor_keeps": {
+      "0.20": {
+        "answerable": 1.0,
+        "unanswerable": 0.972
+      },
+      "0.25": {
+        "answerable": 1.0,
+        "unanswerable": 0.9371
+      },
+      "0.30": {
+        "answerable": 1.0,
+        "unanswerable": 0.9091
+      },
+      "0.35": {
+        "answerable": 0.9916,
+        "unanswerable": 0.8741
+      },
+      "0.40": {
+        "answerable": 0.986,
+        "unanswerable": 0.8531
+      },
+      "0.45": {
+        "answerable": 0.972,
+        "unanswerable": 0.8531
+      },
+      "0.50": {
+        "answerable": 0.9216,
+        "unanswerable": 0.8462
+      }
+    },
+    "misses_at_5": [
+      {
+        "ticket_id": "DEV-0001",
+        "expected": [
+          "DOC-DEPLOY-001"
+        ],
+        "got": [
+          "DOC-DEPLOY-003",
+          "DOC-DEPLOY-003",
+          "DOC-DEPLOY-003"
+        ],
+        "text": "builds that work last week are now fail during dependency resolution. we are having not change our code at all."
+      },
+      {
+        "ticket_id": "DEV-0062",
+        "expected": [
+          "DOC-INT-001"
+        ],
+        "got": [
+          "DOC-INT-002",
+          "DOC-INT-002",
+          "DOC-INT-002"
+        ],
+        "text": "Monitoring integration setup\n\nLog forwarding to our external system stopped earlier today and has not resumed by itself. The destination is healthy as far as we"
+      },
+      {
+        "ticket_id": "DEV-0075",
+        "expected": [
+          "DOC-DEPLOY-001"
+        ],
+        "got": [
+          "DOC-DEPLOY-003",
+          "DOC-DEPLOY-003",
+          "DOC-DEPLOY-003"
+        ],
+        "text": "Build fails in the pipeline\n\nbuilds that work last week are now fail during dependency resolution. we having not change our code at all."
+      },
+      {
+        "ticket_id": "DEV-0090",
+        "expected": [
+          "DOC-DEPLOY-001"
+        ],
+        "got": [
+          "DOC-DEPLOY-003",
+          "DOC-DEPLOY-003",
+          "DOC-DEPLOY-003"
+        ],
+        "text": "Builds that worked last week are now failing during dependency resolution. We have not changed our code at all. This is blocking a release we had planned for la"
+      },
+      {
+        "ticket_id": "DEV-0162",
+        "expected": [
+          "DOC-PERF-003"
+        ],
+        "got": [
+          "DOC-DATA-002",
+          "DOC-DATA-002",
+          "DOC-DATA-002"
+        ],
+        "text": "restore we start earlier today is still run. The database is about four hundred gigabytes. waiting for your reply."
+      },
+      {
+        "ticket_id": "DEV-0198",
+        "expected": [
+          "DOC-INT-001"
+        ],
+        "got": [
+          "DOC-INT-002",
+          "DOC-PERF-001",
+          "DOC-INT-002"
+        ],
+        "text": "Monitoring integration setup\n\nMetrics arriving in our monitoring system lag behind what the console shows by a couple of minutes. Is that expected?"
+      },
+      {
+        "ticket_id": "DEV-0223",
+        "expected": [
+          "DOC-INT-001"
+        ],
+        "got": [
+          "DOC-INT-002",
+          "DOC-PERF-001",
+          "DOC-INT-002"
+        ],
+        "text": "Connecting our CI pipeline\n\nMetrics arriving in our monitoring system lag behind what the console shows by a couple of minutes. Is that expected?"
+      },
+      {
+        "ticket_id": "DEV-0233",
+        "expected": [
+          "DOC-ONB-001"
+        ],
+        "got": [
+          "DOC-ONB-002",
+          "DOC-ONB-002",
+          "DOC-ONB-002"
+        ],
+        "text": "Migrating our app across\n\nWe are planning to migrate an existing application across. It currently writes uploaded files to local disk. What should we change bef"
+      },
+      {
+        "ticket_id": "DEV-0256",
+        "expected": [
+          "DOC-ONB-001"
+        ],
+        "got": [
+          "DOC-ONB-002",
+          "DOC-ONB-002",
+          "DOC-ONB-002"
+        ],
+        "text": "We are planning to migrate an existing application across. It currently writes uploaded files to local disk. What should we change before we move?"
+      },
+      {
+        "ticket_id": "DEV-0262",
+        "expected": [
+          "DOC-INT-001"
+        ],
+        "got": [
+          "DOC-INT-002",
+          "DOC-PERF-001",
+          "DOC-INT-002"
+        ],
+        "text": "Monitoring integration setup\n\nMetrics arriving in our monitoring system lag behind what the console shows by a couple of minutes. Is that expected?"
+      },
+      {
+        "ticket_id": "DEV-0273",
+        "expected": [
+          "DOC-ONB-001"
+        ],
+        "got": [
+          "DOC-AUTH-001",
+          "DOC-AUTH-001",
+          "DOC-AUTH-001"
+        ],
+        "text": "can you please point me at right starting place? i am having created account but the console has more in it than I expect."
+      },
+      {
+        "ticket_id": "DEV-0281",
+        "expected": [
+          "DOC-AUTH-001"
+        ],
+        "got": [
+          "DOC-AUTH-002",
+          "DOC-AUTH-002",
+          "DOC-AUTH-002"
+        ],
+        "text": "My authenticator app codes are being rejected every time. I have tried generating new ones several times. I do have access to the device, it just will not accep"
+      },
+      {
+        "ticket_id": "DEV-0295",
+        "expected": [
+          "DOC-ONB-001"
+        ],
+        "got": [
+          "DOC-ONB-002",
+          "DOC-ONB-002",
+          "DOC-DATA-001"
+        ],
+        "text": "Migrating our app across\n\ncan you please point me at the right starting place? i am having created an account but console has more in it than I expect. this is "
+      },
+      {
+        "ticket_id": "DEV-0350",
+        "expected": [
+          "DOC-DEPLOY-001"
+        ],
+        "got": [
+          "DOC-DEPLOY-003",
+          "DOC-DEPLOY-003",
+          "DOC-DEPLOY-003"
+        ],
+        "text": "Deployment rolls back every time\n\nBuilds that worked last week are now failing during dependency resolution. We have not changed our code at all. This is blocki"
+      },
+      {
+        "ticket_id": "DEV-0416",
+        "expected": [
+          "DOC-DEPLOY-001"
+        ],
+        "got": [
+          "DOC-DEPLOY-003",
+          "DOC-DEPLOY-003",
+          "DOC-DEPLOY-003"
+        ],
+        "text": "Build fails in the pipeline\n\nBuilds that worked last week are now failing during dependency resolution. We have not changed our code at all. This is blocking a "
+      },
+      {
+        "ticket_id": "DEV-0424",
+        "expected": [
+          "DOC-ONB-001"
+        ],
+        "got": [
+          "DOC-ONB-002",
+          "DOC-ONB-002",
+          "DOC-ONB-002"
+        ],
+        "text": "we planning to migrate existing application across. It currently writes uploaded files to local disk."
+      },
+      {
+        "ticket_id": "DEV-0451",
+        "expected": [
+          "DOC-PERF-003"
+        ],
+        "got": [
+          "DOC-DATA-002",
+          "DOC-DATA-002",
+          "DOC-DATA-002"
+        ],
+        "text": "Database restore taking hours\n\nrestore we start earlier today is still run. database about four hundred gigabytes. please do the needful."
+      },
+      {
+        "ticket_id": "DEV-0472",
+        "expected": [
+          "DOC-PERF-003"
+        ],
+        "got": [
+          "DOC-DATA-002",
+          "DOC-DATA-002",
+          "DOC-DATA-002"
+        ],
+        "text": "A restore we started last Friday is still running. The database is about four hundred gigabytes. Is this a normal duration or has something stalled?"
+      },
+      {
+        "ticket_id": "DEV-0474",
+        "expected": [
+          "DOC-ONB-001"
+        ],
+        "got": [
+          "DOC-ONB-002",
+          "DOC-ONB-002",
+          "DOC-DATA-001"
+        ],
+        "text": "Migrating our app across\n\ncan you please point me at right starting place? i am having created account but console has more in it than I expect. waiting for you"
+      }
+    ]
+  },
+  "section-doc": {
+    "evaluated_on": 357,
+    "hit@1": 0.8964,
+    "hit@3": 0.9552,
+    "hit@5": 0.986,
+    "top1_score": {
+      "answerable": {
+        "n": 357,
+        "p10": 0.5088,
+        "p50": 0.6268,
+        "p90": 0.7427
+      },
+      "unanswerable": {
+        "n": 143,
+        "p10": 0.3012,
+        "p50": 0.6161,
+        "p90": 0.7293
+      }
+    },
+    "floor_keeps": {
+      "0.20": {
+        "answerable": 1.0,
+        "unanswerable": 0.972
+      },
+      "0.25": {
+        "answerable": 1.0,
+        "unanswerable": 0.9371
+      },
+      "0.30": {
+        "answerable": 1.0,
+        "unanswerable": 0.9091
+      },
+      "0.35": {
+        "answerable": 0.9916,
+        "unanswerable": 0.8741
+      },
+      "0.40": {
+        "answerable": 0.986,
+        "unanswerable": 0.8531
+      },
+      "0.45": {
+        "answerable": 0.972,
+        "unanswerable": 0.8531
+      },
+      "0.50": {
+        "answerable": 0.9216,
+        "unanswerable": 0.8462
+      }
+    },
+    "misses_at_5": [
+      {
+        "ticket_id": "DEV-0062",
+        "expected": [
+          "DOC-INT-001"
+        ],
+        "got": [
+          "DOC-INT-002",
+          "DOC-SEC-003",
+          "DOC-API-003"
+        ],
+        "text": "Monitoring integration setup\n\nLog forwarding to our external system stopped earlier today and has not resumed by itself. The destination is healthy as far as we"
+      },
+      {
+        "ticket_id": "DEV-0198",
+        "expected": [
+          "DOC-INT-001"
+        ],
+        "got": [
+          "DOC-INT-002",
+          "DOC-PERF-001",
+          "DOC-PERF-002"
+        ],
+        "text": "Monitoring integration setup\n\nMetrics arriving in our monitoring system lag behind what the console shows by a couple of minutes. Is that expected?"
+      },
+      {
+        "ticket_id": "DEV-0233",
+        "expected": [
+          "DOC-ONB-001"
+        ],
+        "got": [
+          "DOC-ONB-002",
+          "DOC-DATA-003",
+          "DOC-DATA-002"
+        ],
+        "text": "Migrating our app across\n\nWe are planning to migrate an existing application across. It currently writes uploaded files to local disk. What should we change bef"
+      },
+      {
+        "ticket_id": "DEV-0262",
+        "expected": [
+          "DOC-INT-001"
+        ],
+        "got": [
+          "DOC-INT-002",
+          "DOC-PERF-001",
+          "DOC-PERF-002"
+        ],
+        "text": "Monitoring integration setup\n\nMetrics arriving in our monitoring system lag behind what the console shows by a couple of minutes. Is that expected?"
+      },
+      {
+        "ticket_id": "DEV-0295",
+        "expected": [
+          "DOC-ONB-001"
+        ],
+        "got": [
+          "DOC-ONB-002",
+          "DOC-DATA-001",
+          "DOC-ACCT-001"
+        ],
+        "text": "Migrating our app across\n\ncan you please point me at the right starting place? i am having created an account but console has more in it than I expect. this is "
+      }
+    ]
+  },
+  "article": {
+    "evaluated_on": 357,
+    "hit@1": 0.8964,
+    "hit@3": 0.958,
+    "hit@5": 0.9776,
+    "top1_score": {
+      "answerable": {
+        "n": 357,
+        "p10": 0.4594,
+        "p50": 0.5567,
+        "p90": 0.7011
+      },
+      "unanswerable": {
+        "n": 143,
+        "p10": 0.2333,
+        "p50": 0.5407,
+        "p90": 0.6764
+      }
+    },
+    "floor_keeps": {
+      "0.20": {
+        "answerable": 1.0,
+        "unanswerable": 0.9301
+      },
+      "0.25": {
+        "answerable": 0.9972,
+        "unanswerable": 0.8951
+      },
+      "0.30": {
+        "answerable": 0.9916,
+        "unanswerable": 0.8741
+      },
+      "0.35": {
+        "answerable": 0.986,
+        "unanswerable": 0.8671
+      },
+      "0.40": {
+        "answerable": 0.972,
+        "unanswerable": 0.8531
+      },
+      "0.45": {
+        "answerable": 0.9272,
+        "unanswerable": 0.7622
+      },
+      "0.50": {
+        "answerable": 0.7703,
+        "unanswerable": 0.6503
+      }
+    },
+    "misses_at_5": [
+      {
+        "ticket_id": "DEV-0062",
+        "expected": [
+          "DOC-INT-001"
+        ],
+        "got": [
+          "DOC-INT-002",
+          "DOC-SEC-003",
+          "DOC-DATA-001"
+        ],
+        "text": "Monitoring integration setup\n\nLog forwarding to our external system stopped earlier today and has not resumed by itself. The destination is healthy as far as we"
+      },
+      {
+        "ticket_id": "DEV-0075",
+        "expected": [
+          "DOC-DEPLOY-001"
+        ],
+        "got": [
+          "DOC-DEPLOY-003",
+          "DOC-INT-001",
+          "DOC-ONB-001"
+        ],
+        "text": "Build fails in the pipeline\n\nbuilds that work last week are now fail during dependency resolution. we having not change our code at all."
+      },
+      {
+        "ticket_id": "DEV-0090",
+        "expected": [
+          "DOC-DEPLOY-001"
+        ],
+        "got": [
+          "DOC-DEPLOY-003",
+          "DOC-ONB-001",
+          "DOC-DEPLOY-002"
+        ],
+        "text": "Builds that worked last week are now failing during dependency resolution. We have not changed our code at all. This is blocking a release we had planned for la"
+      },
+      {
+        "ticket_id": "DEV-0162",
+        "expected": [
+          "DOC-PERF-003"
+        ],
+        "got": [
+          "DOC-DATA-002",
+          "DOC-DEPLOY-002",
+          "DOC-DATA-001"
+        ],
+        "text": "restore we start earlier today is still run. The database is about four hundred gigabytes. waiting for your reply."
+      },
+      {
+        "ticket_id": "DEV-0198",
+        "expected": [
+          "DOC-INT-001"
+        ],
+        "got": [
+          "DOC-INT-002",
+          "DOC-PERF-001",
+          "DOC-DEPLOY-001"
+        ],
+        "text": "Monitoring integration setup\n\nMetrics arriving in our monitoring system lag behind what the console shows by a couple of minutes. Is that expected?"
+      },
+      {
+        "ticket_id": "DEV-0233",
+        "expected": [
+          "DOC-ONB-001"
+        ],
+        "got": [
+          "DOC-ONB-002",
+          "DOC-DATA-003",
+          "DOC-DATA-001"
+        ],
+        "text": "Migrating our app across\n\nWe are planning to migrate an existing application across. It currently writes uploaded files to local disk. What should we change bef"
+      },
+      {
+        "ticket_id": "DEV-0262",
+        "expected": [
+          "DOC-INT-001"
+        ],
+        "got": [
+          "DOC-INT-002",
+          "DOC-PERF-001",
+          "DOC-DEPLOY-001"
+        ],
+        "text": "Monitoring integration setup\n\nMetrics arriving in our monitoring system lag behind what the console shows by a couple of minutes. Is that expected?"
+      },
+      {
+        "ticket_id": "DEV-0416",
+        "expected": [
+          "DOC-DEPLOY-001"
+        ],
+        "got": [
+          "DOC-DEPLOY-003",
+          "DOC-ONB-001",
+          "DOC-INT-001"
+        ],
+        "text": "Build fails in the pipeline\n\nBuilds that worked last week are now failing during dependency resolution. We have not changed our code at all. This is blocking a "
+      }
+    ]
+  }
+}

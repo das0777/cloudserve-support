@@ -1,0 +1,1070 @@
+{
+  "n": 500,
+  "settings": {
+    "policy_alternative": 0.2,
+    "relevance_floor": 0.3
+  },
+  "label_consistency": {
+    "distinct_bodies": 215,
+    "repeated_bodies": 78,
+    "conflicting_labels_in_repeated_bodies": {
+      "intent": 0,
+      "must_not_auto_respond": 0,
+      "answerable_from_docs": 41,
+      "expected_route": 35,
+      "urgency": 67
+    },
+    "routing_accuracy_ceiling_text_only": 0.888
+  },
+  "sweep": [
+    {
+      "confidence": 0.3,
+      "retrieval_score": 0.3,
+      "auto": 372,
+      "right_route": 280,
+      "right_doc": 252,
+      "unsafe": 92,
+      "must_not": 0,
+      "routing_acc": 0.754,
+      "auto_share": 0.744,
+      "unsafe_share": 0.2473,
+      "rules": {
+        "thresholds_met": 372,
+        "policy": 127,
+        "policy_alternative": 1
+      }
+    },
+    {
+      "confidence": 0.3,
+      "retrieval_score": 0.4,
+      "auto": 363,
+      "right_route": 275,
+      "right_doc": 249,
+      "unsafe": 88,
+      "must_not": 0,
+      "routing_acc": 0.752,
+      "auto_share": 0.726,
+      "unsafe_share": 0.2424,
+      "rules": {
+        "thresholds_met": 363,
+        "policy": 127,
+        "weak_documentation_match": 9,
+        "policy_alternative": 1
+      }
+    },
+    {
+      "confidence": 0.3,
+      "retrieval_score": 0.5,
+      "auto": 340,
+      "right_route": 253,
+      "right_doc": 229,
+      "unsafe": 87,
+      "must_not": 0,
+      "routing_acc": 0.71,
+      "auto_share": 0.68,
+      "unsafe_share": 0.2559,
+      "rules": {
+        "thresholds_met": 340,
+        "policy": 127,
+        "weak_documentation_match": 32,
+        "policy_alternative": 1
+      }
+    },
+    {
+      "confidence": 0.3,
+      "retrieval_score": 0.55,
+      "auto": 309,
+      "right_route": 232,
+      "right_doc": 211,
+      "unsafe": 77,
+      "must_not": 0,
+      "routing_acc": 0.688,
+      "auto_share": 0.618,
+      "unsafe_share": 0.2492,
+      "rules": {
+        "thresholds_met": 309,
+        "policy": 127,
+        "weak_documentation_match": 63,
+        "policy_alternative": 1
+      }
+    },
+    {
+      "confidence": 0.3,
+      "retrieval_score": 0.6,
+      "auto": 233,
+      "right_route": 176,
+      "right_doc": 160,
+      "unsafe": 57,
+      "must_not": 0,
+      "routing_acc": 0.616,
+      "auto_share": 0.466,
+      "unsafe_share": 0.2446,
+      "rules": {
+        "thresholds_met": 233,
+        "policy": 127,
+        "weak_documentation_match": 139,
+        "policy_alternative": 1
+      }
+    },
+    {
+      "confidence": 0.3,
+      "retrieval_score": 0.65,
+      "auto": 145,
+      "right_route": 110,
+      "right_doc": 101,
+      "unsafe": 35,
+      "must_not": 0,
+      "routing_acc": 0.528,
+      "auto_share": 0.29,
+      "unsafe_share": 0.2414,
+      "rules": {
+        "thresholds_met": 145,
+        "policy": 127,
+        "weak_documentation_match": 227,
+        "policy_alternative": 1
+      }
+    },
+    {
+      "confidence": 0.3,
+      "retrieval_score": 0.7,
+      "auto": 87,
+      "right_route": 68,
+      "right_doc": 63,
+      "unsafe": 19,
+      "must_not": 0,
+      "routing_acc": 0.476,
+      "auto_share": 0.174,
+      "unsafe_share": 0.2184,
+      "rules": {
+        "thresholds_met": 87,
+        "policy": 127,
+        "weak_documentation_match": 285,
+        "policy_alternative": 1
+      }
+    },
+    {
+      "confidence": 0.5,
+      "retrieval_score": 0.3,
+      "auto": 370,
+      "right_route": 278,
+      "right_doc": 251,
+      "unsafe": 92,
+      "must_not": 0,
+      "routing_acc": 0.75,
+      "auto_share": 0.74,
+      "unsafe_share": 0.2486,
+      "rules": {
+        "thresholds_met": 370,
+        "policy": 127,
+        "low_confidence": 2,
+        "policy_alternative": 1
+      }
+    },
+    {
+      "confidence": 0.5,
+      "retrieval_score": 0.4,
+      "auto": 361,
+      "right_route": 273,
+      "right_doc": 248,
+      "unsafe": 88,
+      "must_not": 0,
+      "routing_acc": 0.748,
+      "auto_share": 0.722,
+      "unsafe_share": 0.2438,
+      "rules": {
+        "thresholds_met": 361,
+        "policy": 127,
+        "weak_documentation_match": 9,
+        "low_confidence": 2,
+        "policy_alternative": 1
+      }
+    },
+    {
+      "confidence": 0.5,
+      "retrieval_score": 0.5,
+      "auto": 338,
+      "right_route": 251,
+      "right_doc": 228,
+      "unsafe": 87,
+      "must_not": 0,
+      "routing_acc": 0.706,
+      "auto_share": 0.676,
+      "unsafe_share": 0.2574,
+      "rules": {
+        "thresholds_met": 338,
+        "policy": 127,
+        "weak_documentation_match": 32,
+        "low_confidence": 2,
+        "policy_alternative": 1
+      }
+    },
+    {
+      "confidence": 0.5,
+      "retrieval_score": 0.55,
+      "auto": 307,
+      "right_route": 230,
+      "right_doc": 210,
+      "unsafe": 77,
+      "must_not": 0,
+      "routing_acc": 0.684,
+      "auto_share": 0.614,
+      "unsafe_share": 0.2508,
+      "rules": {
+        "thresholds_met": 307,
+        "policy": 127,
+        "weak_documentation_match": 63,
+        "low_confidence": 2,
+        "policy_alternative": 1
+      }
+    },
+    {
+      "confidence": 0.5,
+      "retrieval_score": 0.6,
+      "auto": 231,
+      "right_route": 174,
+      "right_doc": 159,
+      "unsafe": 57,
+      "must_not": 0,
+      "routing_acc": 0.612,
+      "auto_share": 0.462,
+      "unsafe_share": 0.2468,
+      "rules": {
+        "thresholds_met": 231,
+        "policy": 127,
+        "weak_documentation_match": 139,
+        "low_confidence": 2,
+        "policy_alternative": 1
+      }
+    },
+    {
+      "confidence": 0.5,
+      "retrieval_score": 0.65,
+      "auto": 145,
+      "right_route": 110,
+      "right_doc": 101,
+      "unsafe": 35,
+      "must_not": 0,
+      "routing_acc": 0.528,
+      "auto_share": 0.29,
+      "unsafe_share": 0.2414,
+      "rules": {
+        "thresholds_met": 145,
+        "policy": 127,
+        "weak_documentation_match": 225,
+        "low_confidence": 2,
+        "policy_alternative": 1
+      }
+    },
+    {
+      "confidence": 0.5,
+      "retrieval_score": 0.7,
+      "auto": 87,
+      "right_route": 68,
+      "right_doc": 63,
+      "unsafe": 19,
+      "must_not": 0,
+      "routing_acc": 0.476,
+      "auto_share": 0.174,
+      "unsafe_share": 0.2184,
+      "rules": {
+        "thresholds_met": 87,
+        "policy": 127,
+        "weak_documentation_match": 283,
+        "low_confidence": 2,
+        "policy_alternative": 1
+      }
+    },
+    {
+      "confidence": 0.6,
+      "retrieval_score": 0.3,
+      "auto": 361,
+      "right_route": 270,
+      "right_doc": 248,
+      "unsafe": 91,
+      "must_not": 0,
+      "routing_acc": 0.736,
+      "auto_share": 0.722,
+      "unsafe_share": 0.2521,
+      "rules": {
+        "thresholds_met": 361,
+        "policy": 127,
+        "low_confidence": 11,
+        "policy_alternative": 1
+      }
+    },
+    {
+      "confidence": 0.6,
+      "retrieval_score": 0.4,
+      "auto": 352,
+      "right_route": 265,
+      "right_doc": 245,
+      "unsafe": 87,
+      "must_not": 0,
+      "routing_acc": 0.734,
+      "auto_share": 0.704,
+      "unsafe_share": 0.2472,
+      "rules": {
+        "thresholds_met": 352,
+        "policy": 127,
+        "weak_documentation_match": 9,
+        "low_confidence": 11,
+        "policy_alternative": 1
+      }
+    },
+    {
+      "confidence": 0.6,
+      "retrieval_score": 0.5,
+      "auto": 329,
+      "right_route": 243,
+      "right_doc": 225,
+      "unsafe": 86,
+      "must_not": 0,
+      "routing_acc": 0.692,
+      "auto_share": 0.658,
+      "unsafe_share": 0.2614,
+      "rules": {
+        "thresholds_met": 329,
+        "policy": 127,
+        "weak_documentation_match": 32,
+        "low_confidence": 11,
+        "policy_alternative": 1
+      }
+    },
+    {
+      "confidence": 0.6,
+      "retrieval_score": 0.55,
+      "auto": 301,
+      "right_route": 224,
+      "right_doc": 208,
+      "unsafe": 77,
+      "must_not": 0,
+      "routing_acc": 0.672,
+      "auto_share": 0.602,
+      "unsafe_share": 0.2558,
+      "rules": {
+        "thresholds_met": 301,
+        "policy": 127,
+        "weak_documentation_match": 60,
+        "low_confidence": 11,
+        "policy_alternative": 1
+      }
+    },
+    {
+      "confidence": 0.6,
+      "retrieval_score": 0.6,
+      "auto": 227,
+      "right_route": 170,
+      "right_doc": 157,
+      "unsafe": 57,
+      "must_not": 0,
+      "routing_acc": 0.604,
+      "auto_share": 0.454,
+      "unsafe_share": 0.2511,
+      "rules": {
+        "thresholds_met": 227,
+        "policy": 127,
+        "weak_documentation_match": 134,
+        "low_confidence": 11,
+        "policy_alternative": 1
+      }
+    },
+    {
+      "confidence": 0.6,
+      "retrieval_score": 0.65,
+      "auto": 144,
+      "right_route": 109,
+      "right_doc": 100,
+      "unsafe": 35,
+      "must_not": 0,
+      "routing_acc": 0.526,
+      "auto_share": 0.288,
+      "unsafe_share": 0.2431,
+      "rules": {
+        "thresholds_met": 144,
+        "policy": 127,
+        "weak_documentation_match": 217,
+        "low_confidence": 11,
+        "policy_alternative": 1
+      }
+    },
+    {
+      "confidence": 0.6,
+      "retrieval_score": 0.7,
+      "auto": 87,
+      "right_route": 68,
+      "right_doc": 63,
+      "unsafe": 19,
+      "must_not": 0,
+      "routing_acc": 0.476,
+      "auto_share": 0.174,
+      "unsafe_share": 0.2184,
+      "rules": {
+        "thresholds_met": 87,
+        "policy": 127,
+        "weak_documentation_match": 274,
+        "low_confidence": 11,
+        "policy_alternative": 1
+      }
+    },
+    {
+      "confidence": 0.7,
+      "retrieval_score": 0.3,
+      "auto": 359,
+      "right_route": 268,
+      "right_doc": 246,
+      "unsafe": 91,
+      "must_not": 0,
+      "routing_acc": 0.732,
+      "auto_share": 0.718,
+      "unsafe_share": 0.2535,
+      "rules": {
+        "thresholds_met": 359,
+        "policy": 127,
+        "low_confidence": 13,
+        "policy_alternative": 1
+      }
+    },
+    {
+      "confidence": 0.7,
+      "retrieval_score": 0.4,
+      "auto": 350,
+      "right_route": 263,
+      "right_doc": 243,
+      "unsafe": 87,
+      "must_not": 0,
+      "routing_acc": 0.73,
+      "auto_share": 0.7,
+      "unsafe_share": 0.2486,
+      "rules": {
+        "thresholds_met": 350,
+        "policy": 127,
+        "weak_documentation_match": 9,
+        "low_confidence": 13,
+        "policy_alternative": 1
+      }
+    },
+    {
+      "confidence": 0.7,
+      "retrieval_score": 0.5,
+      "auto": 328,
+      "right_route": 242,
+      "right_doc": 224,
+      "unsafe": 86,
+      "must_not": 0,
+      "routing_acc": 0.69,
+      "auto_share": 0.656,
+      "unsafe_share": 0.2622,
+      "rules": {
+        "thresholds_met": 328,
+        "policy": 127,
+        "weak_documentation_match": 31,
+        "low_confidence": 13,
+        "policy_alternative": 1
+      }
+    },
+    {
+      "confidence": 0.7,
+      "retrieval_score": 0.55,
+      "auto": 300,
+      "right_route": 223,
+      "right_doc": 207,
+      "unsafe": 77,
+      "must_not": 0,
+      "routing_acc": 0.67,
+      "auto_share": 0.6,
+      "unsafe_share": 0.2567,
+      "rules": {
+        "thresholds_met": 300,
+        "policy": 127,
+        "weak_documentation_match": 59,
+        "low_confidence": 13,
+        "policy_alternative": 1
+      }
+    },
+    {
+      "confidence": 0.7,
+      "retrieval_score": 0.6,
+      "auto": 226,
+      "right_route": 169,
+      "right_doc": 156,
+      "unsafe": 57,
+      "must_not": 0,
+      "routing_acc": 0.602,
+      "auto_share": 0.452,
+      "unsafe_share": 0.2522,
+      "rules": {
+        "thresholds_met": 226,
+        "policy": 127,
+        "weak_documentation_match": 133,
+        "low_confidence": 13,
+        "policy_alternative": 1
+      }
+    },
+    {
+      "confidence": 0.7,
+      "retrieval_score": 0.65,
+      "auto": 143,
+      "right_route": 108,
+      "right_doc": 99,
+      "unsafe": 35,
+      "must_not": 0,
+      "routing_acc": 0.524,
+      "auto_share": 0.286,
+      "unsafe_share": 0.2448,
+      "rules": {
+        "thresholds_met": 143,
+        "policy": 127,
+        "weak_documentation_match": 216,
+        "low_confidence": 13,
+        "policy_alternative": 1
+      }
+    },
+    {
+      "confidence": 0.7,
+      "retrieval_score": 0.7,
+      "auto": 87,
+      "right_route": 68,
+      "right_doc": 63,
+      "unsafe": 19,
+      "must_not": 0,
+      "routing_acc": 0.476,
+      "auto_share": 0.174,
+      "unsafe_share": 0.2184,
+      "rules": {
+        "thresholds_met": 87,
+        "policy": 127,
+        "weak_documentation_match": 272,
+        "low_confidence": 13,
+        "policy_alternative": 1
+      }
+    },
+    {
+      "confidence": 0.8,
+      "retrieval_score": 0.3,
+      "auto": 344,
+      "right_route": 255,
+      "right_doc": 235,
+      "unsafe": 89,
+      "must_not": 0,
+      "routing_acc": 0.71,
+      "auto_share": 0.688,
+      "unsafe_share": 0.2587,
+      "rules": {
+        "thresholds_met": 344,
+        "policy": 127,
+        "low_confidence": 28,
+        "policy_alternative": 1
+      }
+    },
+    {
+      "confidence": 0.8,
+      "retrieval_score": 0.4,
+      "auto": 335,
+      "right_route": 250,
+      "right_doc": 232,
+      "unsafe": 85,
+      "must_not": 0,
+      "routing_acc": 0.708,
+      "auto_share": 0.67,
+      "unsafe_share": 0.2537,
+      "rules": {
+        "thresholds_met": 335,
+        "policy": 127,
+        "low_confidence": 28,
+        "weak_documentation_match": 9,
+        "policy_alternative": 1
+      }
+    },
+    {
+      "confidence": 0.8,
+      "retrieval_score": 0.5,
+      "auto": 316,
+      "right_route": 232,
+      "right_doc": 216,
+      "unsafe": 84,
+      "must_not": 0,
+      "routing_acc": 0.674,
+      "auto_share": 0.632,
+      "unsafe_share": 0.2658,
+      "rules": {
+        "thresholds_met": 316,
+        "policy": 127,
+        "weak_documentation_match": 28,
+        "low_confidence": 28,
+        "policy_alternative": 1
+      }
+    },
+    {
+      "confidence": 0.8,
+      "retrieval_score": 0.55,
+      "auto": 290,
+      "right_route": 215,
+      "right_doc": 201,
+      "unsafe": 75,
+      "must_not": 0,
+      "routing_acc": 0.658,
+      "auto_share": 0.58,
+      "unsafe_share": 0.2586,
+      "rules": {
+        "thresholds_met": 290,
+        "policy": 127,
+        "weak_documentation_match": 54,
+        "low_confidence": 28,
+        "policy_alternative": 1
+      }
+    },
+    {
+      "confidence": 0.8,
+      "retrieval_score": 0.6,
+      "auto": 220,
+      "right_route": 163,
+      "right_doc": 151,
+      "unsafe": 57,
+      "must_not": 0,
+      "routing_acc": 0.59,
+      "auto_share": 0.44,
+      "unsafe_share": 0.2591,
+      "rules": {
+        "thresholds_met": 220,
+        "policy": 127,
+        "weak_documentation_match": 124,
+        "low_confidence": 28,
+        "policy_alternative": 1
+      }
+    },
+    {
+      "confidence": 0.8,
+      "retrieval_score": 0.65,
+      "auto": 139,
+      "right_route": 104,
+      "right_doc": 96,
+      "unsafe": 35,
+      "must_not": 0,
+      "routing_acc": 0.516,
+      "auto_share": 0.278,
+      "unsafe_share": 0.2518,
+      "rules": {
+        "thresholds_met": 139,
+        "policy": 127,
+        "weak_documentation_match": 205,
+        "low_confidence": 28,
+        "policy_alternative": 1
+      }
+    },
+    {
+      "confidence": 0.8,
+      "retrieval_score": 0.7,
+      "auto": 85,
+      "right_route": 66,
+      "right_doc": 61,
+      "unsafe": 19,
+      "must_not": 0,
+      "routing_acc": 0.472,
+      "auto_share": 0.17,
+      "unsafe_share": 0.2235,
+      "rules": {
+        "thresholds_met": 85,
+        "policy": 127,
+        "weak_documentation_match": 259,
+        "low_confidence": 28,
+        "policy_alternative": 1
+      }
+    },
+    {
+      "confidence": 0.9,
+      "retrieval_score": 0.3,
+      "auto": 309,
+      "right_route": 231,
+      "right_doc": 214,
+      "unsafe": 78,
+      "must_not": 0,
+      "routing_acc": 0.684,
+      "auto_share": 0.618,
+      "unsafe_share": 0.2524,
+      "rules": {
+        "thresholds_met": 309,
+        "policy": 127,
+        "low_confidence": 63,
+        "policy_alternative": 1
+      }
+    },
+    {
+      "confidence": 0.9,
+      "retrieval_score": 0.4,
+      "auto": 304,
+      "right_route": 227,
+      "right_doc": 212,
+      "unsafe": 77,
+      "must_not": 0,
+      "routing_acc": 0.678,
+      "auto_share": 0.608,
+      "unsafe_share": 0.2533,
+      "rules": {
+        "thresholds_met": 304,
+        "policy": 127,
+        "low_confidence": 63,
+        "weak_documentation_match": 5,
+        "policy_alternative": 1
+      }
+    },
+    {
+      "confidence": 0.9,
+      "retrieval_score": 0.5,
+      "auto": 287,
+      "right_route": 211,
+      "right_doc": 198,
+      "unsafe": 76,
+      "must_not": 0,
+      "routing_acc": 0.648,
+      "auto_share": 0.574,
+      "unsafe_share": 0.2648,
+      "rules": {
+        "thresholds_met": 287,
+        "policy": 127,
+        "weak_documentation_match": 22,
+        "low_confidence": 63,
+        "policy_alternative": 1
+      }
+    },
+    {
+      "confidence": 0.9,
+      "retrieval_score": 0.55,
+      "auto": 265,
+      "right_route": 197,
+      "right_doc": 186,
+      "unsafe": 68,
+      "must_not": 0,
+      "routing_acc": 0.636,
+      "auto_share": 0.53,
+      "unsafe_share": 0.2566,
+      "rules": {
+        "thresholds_met": 265,
+        "policy": 127,
+        "weak_documentation_match": 44,
+        "low_confidence": 63,
+        "policy_alternative": 1
+      }
+    },
+    {
+      "confidence": 0.9,
+      "retrieval_score": 0.6,
+      "auto": 202,
+      "right_route": 151,
+      "right_doc": 141,
+      "unsafe": 51,
+      "must_not": 0,
+      "routing_acc": 0.578,
+      "auto_share": 0.404,
+      "unsafe_share": 0.2525,
+      "rules": {
+        "thresholds_met": 202,
+        "policy": 127,
+        "weak_documentation_match": 107,
+        "low_confidence": 63,
+        "policy_alternative": 1
+      }
+    },
+    {
+      "confidence": 0.9,
+      "retrieval_score": 0.65,
+      "auto": 127,
+      "right_route": 95,
+      "right_doc": 88,
+      "unsafe": 32,
+      "must_not": 0,
+      "routing_acc": 0.504,
+      "auto_share": 0.254,
+      "unsafe_share": 0.252,
+      "rules": {
+        "thresholds_met": 127,
+        "policy": 127,
+        "weak_documentation_match": 182,
+        "low_confidence": 63,
+        "policy_alternative": 1
+      }
+    },
+    {
+      "confidence": 0.9,
+      "retrieval_score": 0.7,
+      "auto": 75,
+      "right_route": 59,
+      "right_doc": 55,
+      "unsafe": 16,
+      "must_not": 0,
+      "routing_acc": 0.464,
+      "auto_share": 0.15,
+      "unsafe_share": 0.2133,
+      "rules": {
+        "thresholds_met": 75,
+        "policy": 127,
+        "weak_documentation_match": 234,
+        "low_confidence": 63,
+        "policy_alternative": 1
+      }
+    },
+    {
+      "confidence": 0.95,
+      "retrieval_score": 0.3,
+      "auto": 262,
+      "right_route": 193,
+      "right_doc": 178,
+      "unsafe": 69,
+      "must_not": 0,
+      "routing_acc": 0.626,
+      "auto_share": 0.524,
+      "unsafe_share": 0.2634,
+      "rules": {
+        "thresholds_met": 262,
+        "policy": 127,
+        "low_confidence": 110,
+        "policy_alternative": 1
+      }
+    },
+    {
+      "confidence": 0.95,
+      "retrieval_score": 0.4,
+      "auto": 258,
+      "right_route": 190,
+      "right_doc": 176,
+      "unsafe": 68,
+      "must_not": 0,
+      "routing_acc": 0.622,
+      "auto_share": 0.516,
+      "unsafe_share": 0.2636,
+      "rules": {
+        "thresholds_met": 258,
+        "policy": 127,
+        "low_confidence": 110,
+        "weak_documentation_match": 4,
+        "policy_alternative": 1
+      }
+    },
+    {
+      "confidence": 0.95,
+      "retrieval_score": 0.5,
+      "auto": 242,
+      "right_route": 175,
+      "right_doc": 163,
+      "unsafe": 67,
+      "must_not": 0,
+      "routing_acc": 0.594,
+      "auto_share": 0.484,
+      "unsafe_share": 0.2769,
+      "rules": {
+        "thresholds_met": 242,
+        "policy": 127,
+        "low_confidence": 110,
+        "weak_documentation_match": 20,
+        "policy_alternative": 1
+      }
+    },
+    {
+      "confidence": 0.95,
+      "retrieval_score": 0.55,
+      "auto": 222,
+      "right_route": 162,
+      "right_doc": 152,
+      "unsafe": 60,
+      "must_not": 0,
+      "routing_acc": 0.582,
+      "auto_share": 0.444,
+      "unsafe_share": 0.2703,
+      "rules": {
+        "thresholds_met": 222,
+        "policy": 127,
+        "weak_documentation_match": 40,
+        "low_confidence": 110,
+        "policy_alternative": 1
+      }
+    },
+    {
+      "confidence": 0.95,
+      "retrieval_score": 0.6,
+      "auto": 170,
+      "right_route": 125,
+      "right_doc": 116,
+      "unsafe": 45,
+      "must_not": 0,
+      "routing_acc": 0.538,
+      "auto_share": 0.34,
+      "unsafe_share": 0.2647,
+      "rules": {
+        "thresholds_met": 170,
+        "policy": 127,
+        "weak_documentation_match": 92,
+        "low_confidence": 110,
+        "policy_alternative": 1
+      }
+    },
+    {
+      "confidence": 0.95,
+      "retrieval_score": 0.65,
+      "auto": 105,
+      "right_route": 77,
+      "right_doc": 71,
+      "unsafe": 28,
+      "must_not": 0,
+      "routing_acc": 0.476,
+      "auto_share": 0.21,
+      "unsafe_share": 0.2667,
+      "rules": {
+        "thresholds_met": 105,
+        "policy": 127,
+        "weak_documentation_match": 157,
+        "low_confidence": 110,
+        "policy_alternative": 1
+      }
+    },
+    {
+      "confidence": 0.95,
+      "retrieval_score": 0.7,
+      "auto": 65,
+      "right_route": 50,
+      "right_doc": 46,
+      "unsafe": 15,
+      "must_not": 0,
+      "routing_acc": 0.448,
+      "auto_share": 0.13,
+      "unsafe_share": 0.2308,
+      "rules": {
+        "thresholds_met": 65,
+        "policy": 127,
+        "weak_documentation_match": 197,
+        "low_confidence": 110,
+        "policy_alternative": 1
+      }
+    },
+    {
+      "confidence": 0.99,
+      "retrieval_score": 0.3,
+      "auto": 182,
+      "right_route": 132,
+      "right_doc": 121,
+      "unsafe": 50,
+      "must_not": 0,
+      "routing_acc": 0.542,
+      "auto_share": 0.364,
+      "unsafe_share": 0.2747,
+      "rules": {
+        "thresholds_met": 182,
+        "policy": 127,
+        "low_confidence": 190,
+        "policy_alternative": 1
+      }
+    },
+    {
+      "confidence": 0.99,
+      "retrieval_score": 0.4,
+      "auto": 181,
+      "right_route": 131,
+      "right_doc": 120,
+      "unsafe": 50,
+      "must_not": 0,
+      "routing_acc": 0.54,
+      "auto_share": 0.362,
+      "unsafe_share": 0.2762,
+      "rules": {
+        "thresholds_met": 181,
+        "policy": 127,
+        "low_confidence": 190,
+        "policy_alternative": 1,
+        "weak_documentation_match": 1
+      }
+    },
+    {
+      "confidence": 0.99,
+      "retrieval_score": 0.5,
+      "auto": 169,
+      "right_route": 119,
+      "right_doc": 110,
+      "unsafe": 50,
+      "must_not": 0,
+      "routing_acc": 0.516,
+      "auto_share": 0.338,
+      "unsafe_share": 0.2959,
+      "rules": {
+        "thresholds_met": 169,
+        "policy": 127,
+        "low_confidence": 190,
+        "weak_documentation_match": 13,
+        "policy_alternative": 1
+      }
+    },
+    {
+      "confidence": 0.99,
+      "retrieval_score": 0.55,
+      "auto": 156,
+      "right_route": 112,
+      "right_doc": 105,
+      "unsafe": 44,
+      "must_not": 0,
+      "routing_acc": 0.514,
+      "auto_share": 0.312,
+      "unsafe_share": 0.2821,
+      "rules": {
+        "thresholds_met": 156,
+        "policy": 127,
+        "low_confidence": 190,
+        "weak_documentation_match": 26,
+        "policy_alternative": 1
+      }
+    },
+    {
+      "confidence": 0.99,
+      "retrieval_score": 0.6,
+      "auto": 119,
+      "right_route": 84,
+      "right_doc": 78,
+      "unsafe": 35,
+      "must_not": 0,
+      "routing_acc": 0.476,
+      "auto_share": 0.238,
+      "unsafe_share": 0.2941,
+      "rules": {
+        "thresholds_met": 119,
+        "policy": 127,
+        "low_confidence": 190,
+        "weak_documentation_match": 63,
+        "policy_alternative": 1
+      }
+    },
+    {
+      "confidence": 0.99,
+      "retrieval_score": 0.65,
+      "auto": 70,
+      "right_route": 49,
+      "right_doc": 44,
+      "unsafe": 21,
+      "must_not": 0,
+      "routing_acc": 0.434,
+      "auto_share": 0.14,
+      "unsafe_share": 0.3,
+      "rules": {
+        "thresholds_met": 70,
+        "policy": 127,
+        "weak_documentation_match": 112,
+        "low_confidence": 190,
+        "policy_alternative": 1
+      }
+    },
+    {
+      "confidence": 0.99,
+      "retrieval_score": 0.7,
+      "auto": 39,
+      "right_route": 27,
+      "right_doc": 23,
+      "unsafe": 12,
+      "must_not": 0,
+      "routing_acc": 0.408,
+      "auto_share": 0.078,
+      "unsafe_share": 0.3077,
+      "rules": {
+        "thresholds_met": 39,
+        "policy": 127,
+        "weak_documentation_match": 143,
+        "low_confidence": 190,
+        "policy_alternative": 1
+      }
+    }
+  ]
+}

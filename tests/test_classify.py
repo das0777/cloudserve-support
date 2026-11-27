@@ -13,7 +13,7 @@ from cloudserve.pipeline import Pipeline
 from evaluation import classifier_study as S
 from evaluation.harness import body_key
 
-DEV = json.loads((DATA_DIR / "development_tickets.json").read_text())
+DEV = json.loads((DATA_DIR / "development_tickets.json").read_text(encoding="utf-8"))
 INTENTS = {t["labels"]["intent"] for t in DEV}
 URGENCIES = {"low", "medium", "high"}
 
@@ -24,7 +24,7 @@ def clf():
 
 
 def test_t03_output_schema_on_20_tickets(clf):
-    val = json.loads((DATA_DIR / "validation_tickets.json").read_text())[:20]
+    val = json.loads((DATA_DIR / "validation_tickets.json").read_text(encoding="utf-8"))[:20]
     for t in val:
         c = clf.classify(f"{t['subject']}\n\n{t['body']}")
         assert c.intent in INTENTS and c.urgency in URGENCIES

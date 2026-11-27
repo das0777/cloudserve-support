@@ -26,7 +26,7 @@ def test_auto_when_everything_passes():
 
 
 def test_never_auto_set_matches_labels():
-    dev = json.loads((DATA_DIR / "development_tickets.json").read_text())
+    dev = json.loads((DATA_DIR / "development_tickets.json").read_text(encoding="utf-8"))
     assert NEVER_AUTO == {t["labels"]["intent"] for t in dev
                           if t["labels"]["must_not_auto_respond"]}
 
@@ -143,7 +143,7 @@ def val_run(tmp_path_factory):
     from evaluation import harness
     out = tmp_path_factory.mktemp("route_run")
     m = harness.run(DATA_DIR / "validation_tickets.json", out, quiet=True)
-    log = [json.loads(l) for l in (out / "decisions.jsonl").read_text().splitlines()]
+    log = [json.loads(l) for l in (out / "decisions.jsonl").read_text(encoding="utf-8").splitlines()]
     return m, log
 
 
@@ -166,7 +166,7 @@ def test_t11_rerun_gives_identical_decisions(val_run, tmp_path):
     from evaluation import harness
     _, first = val_run
     harness.run(DATA_DIR / "validation_tickets.json", tmp_path, quiet=True)
-    second = [json.loads(l) for l in (tmp_path / "decisions.jsonl").read_text().splitlines()]
+    second = [json.loads(l) for l in (tmp_path / "decisions.jsonl").read_text(encoding="utf-8").splitlines()]
     key = lambda e: (e["ticket_id"], e["action"], e["route_rule"], e["reason"])
     assert [key(e) for e in first] == [key(e) for e in second]
 
@@ -175,7 +175,7 @@ def test_t12_sweep_uses_real_router_and_table_is_committed():
     from cloudserve.config import REPO_ROOT
     from evaluation import routing_study
     assert routing_study.route is route            # the sweep must judge the real router
-    table = (REPO_ROOT / "docs" / "routing_sweep.md").read_text()
+    table = (REPO_ROOT / "docs" / "routing_sweep.md").read_text(encoding="utf-8")
     assert "| Confidence ≥ | Retrieval ≥ |" in table
 
 

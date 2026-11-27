@@ -100,7 +100,7 @@ def main(argv=None) -> int:
 
     out = Path(args.output)
     out.mkdir(parents=True, exist_ok=True)
-    (out / "retrieval_study.json").write_text(json.dumps(results, indent=2))
+    (out / "retrieval_study.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
     print(f"{'option':<12} {'n':>4} " + " ".join(f"hit@{k:<3}" for k in KS)
           + "   top1 p50 ans / unans")
     for name, s in results.items():

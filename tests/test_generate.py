@@ -75,7 +75,7 @@ def test_prompt_loaded_by_id_with_version():
 def test_newer_prompt_versions_keep_every_earlier_rule(prompt_id):
     """A revision may add or clarify rules, never silently drop one."""
     import re
-    versions = sorted({p.version for p in (prompts.parse(f.read_text())
+    versions = sorted({p.version for p in (prompts.parse(f.read_text(encoding="utf-8"))
                        for f in prompts.PROMPTS_DIR.glob(f"{prompt_id}_*.md"))},
                       key=lambda v: tuple(int(x) for x in v.split(".")))
     for older, newer in zip(versions, versions[1:]):
@@ -285,5 +285,5 @@ def test_harness_with_fake_model_reports_fcr(tmp_path, retriever):
     m = harness.run(DATA_DIR / "validation_tickets.json", tmp_path / "out", quiet=True, pipeline=p)
     assert m["business"]["first_contact_resolution"] > 0
     assert m["technical"]["citation_accuracy"] is not None
-    log = [json.loads(l) for l in (tmp_path / "out" / "decisions.jsonl").read_text().splitlines()]
+    log = [json.loads(l) for l in (tmp_path / "out" / "decisions.jsonl").read_text(encoding="utf-8").splitlines()]
     assert all(e["answer"].endswith(AUTOMATION_NOTICE) for e in log if e["action"] == "auto_respond")

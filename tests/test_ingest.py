@@ -153,7 +153,7 @@ def test_load_utf8_bom(tmp_path):
 
 def test_load_rejects_non_ticket_json(tmp_path):
     p = tmp_path / "n.json"
-    p.write_text("42")
+    p.write_text("42", encoding="utf-8")
     with pytest.raises(ValueError):
         load_raw(p)
 

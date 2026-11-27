@@ -160,8 +160,8 @@ def main(argv=None) -> int:
 
     out = Path(args.output)
     out.mkdir(parents=True, exist_ok=True)
-    (out / "routing_sweep.json").write_text(json.dumps(result, indent=2))
-    (out / "routing_sweep.md").write_text(render(result))
+    (out / "routing_sweep.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
+    (out / "routing_sweep.md").write_text(render(result), encoding="utf-8")
     best = max(sweep, key=lambda r: (r["routing_acc"], -r["unsafe"]))
     print(f"{len(rows)} tickets. Must-not violations at every setting: "
           f"{max(r['must_not'] for r in sweep)}. Text-only routing ceiling "

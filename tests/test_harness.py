@@ -17,7 +17,7 @@ SENTINEL = "placeholder-api-key-value-for-tests"  # not a credential
 
 
 def _lines(path):
-    return [json.loads(l) for l in path.read_text().splitlines() if l.strip()]
+    return [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l.strip()]
 
 
 def test_t25_full_validation_run(tmp_path):
@@ -25,7 +25,7 @@ def test_t25_full_validation_run(tmp_path):
     log = _lines(tmp_path / "decisions.jsonl")
     assert len(log) == 80
     assert result["governance"]["log_reconciles"] is True
-    assert {e["ticket_id"] for e in log} == {t["ticket_id"] for t in json.loads(VAL.read_text())}
+    assert {e["ticket_id"] for e in log} == {t["ticket_id"] for t in json.loads(VAL.read_text(encoding="utf-8"))}
     assert all(e["action"] in ("auto_respond", "escalate") and e["reason"] for e in log)
     assert (tmp_path / "metrics.json").exists() and (tmp_path / "metrics.md").exists()
 
@@ -74,14 +74,14 @@ def test_t26_report_contains_build_spec_figures(tmp_path):
     assert "latency_ms_p50" in t and "latency_ms_p95" in t
     for key in ("decisions_logged", "guardrail_activations", "private_data_detections"):
         assert key in g
-    md = (tmp_path / "metrics.md").read_text()
+    md = (tmp_path / "metrics.md").read_text(encoding="utf-8")
     for heading in ("## Volume", "## Business", "## Technical", "## Governance"):
         assert heading in md
 
 
 def test_t30_seen_novel_split_matches_manifest(tmp_path):
     m = harness.run(VAL, tmp_path, quiet=True)
-    manifest = json.loads((DATA_DIR / "validation_split" / "split_manifest.json").read_text())
+    manifest = json.loads((DATA_DIR / "validation_split" / "split_manifest.json").read_text(encoding="utf-8"))
     assert m["splits"]["seen_in_development"]["n"] == manifest["counts"]["seen"]
     assert m["splits"]["novel"]["n"] == manifest["counts"]["novel"]
 
@@ -90,7 +90,7 @@ def test_report_never_contains_api_key(tmp_path, monkeypatch):
     monkeypatch.setenv("OPENROUTER_API_KEY", SENTINEL)
     harness.run(VAL, tmp_path, limit=3, quiet=True)
     for name in ("metrics.json", "metrics.md", "decisions.jsonl"):
-        assert SENTINEL not in (tmp_path / name).read_text()
+        assert SENTINEL not in (tmp_path / name).read_text(encoding="utf-8")
 
 
 def test_cli_requires_input_and_output():
@@ -115,7 +115,7 @@ def test_startup_not_counted_as_ticket_latency(tmp_path):
 
 def test_unparseable_line_reason_is_plain(tmp_path):
     src = tmp_path / "x.jsonl"
-    src.write_text("{not json\n")
+    src.write_text("{not json\n", encoding="utf-8")
     harness.run(src, tmp_path / "o", quiet=True)
     [e] = _lines(tmp_path / "o" / "decisions.jsonl")
     assert "not a JSON object" in e["reason"]

@@ -68,7 +68,7 @@ def test_fingerprint_changes_with_content_or_model():
 
 def test_t06_every_returned_id_exists(retriever):
     corpus_chunks = {c.chunk_id for c in retriever.chunks}
-    for t in json.loads((DATA_DIR / "validation_tickets.json").read_text())[:25]:
+    for t in json.loads((DATA_DIR / "validation_tickets.json").read_text(encoding="utf-8"))[:25]:
         for p in retriever.retrieve(f"{t['subject']}\n\n{t['body']}"):
             assert p.doc_id in DOC_IDS and p.chunk_id in corpus_chunks
 
@@ -124,7 +124,7 @@ def test_pipeline_no_match_says_so(retriever):
 
 def test_index_failure_escalates_every_ticket_instead_of_crashing(tmp_path):
     blocker = tmp_path / "not-a-dir"
-    blocker.write_text("x")                     # chroma path is a file → build fails
+    blocker.write_text("x", encoding="utf-8")                     # chroma path is a file → build fails
     p = Pipeline(replace(load_settings(), chroma_path=blocker))
     d = p.process(_ticket("webhooks are not being delivered"))
     assert d.action == "escalate" and d.degraded == "retrieval unavailable"
@@ -143,4 +143,4 @@ def test_query_failure_escalates(retriever):
 def test_t08_hit_rate_shows_in_harness_report(tmp_path):
     m = harness.run(DATA_DIR / "validation_tickets.json", tmp_path, quiet=True)
     assert m["technical"]["retrieval_hit_rate"] >= 0.90
-    assert "Retrieval hit rate" in (tmp_path / "metrics.md").read_text()
+    assert "Retrieval hit rate" in (tmp_path / "metrics.md").read_text(encoding="utf-8")

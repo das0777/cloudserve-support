@@ -49,7 +49,7 @@ def test_every_fr09_field_has_a_column_and_is_filled(val_run):
 def test_t23_decision_reconstructed_from_row_alone(val_run):
     m, out = val_run
     jsonl = {e["ticket_id"]: e for e in
-             (json.loads(l) for l in (out / "decisions.jsonl").read_text().splitlines())}
+             (json.loads(l) for l in (out / "decisions.jsonl").read_text(encoding="utf-8").splitlines())}
     with _db() as log:
         for row in log.rows(m["run"]["run_id"]):
             d = reconstruct(row)
@@ -62,7 +62,7 @@ def test_t23_decision_reconstructed_from_row_alone(val_run):
 
 def test_input_hash_matches_ticket_and_ignores_labels(val_run):
     m, _ = val_run
-    raw = {t["ticket_id"]: t for t in json.loads(VAL.read_text())}
+    raw = {t["ticket_id"]: t for t in json.loads(VAL.read_text(encoding="utf-8"))}
     with _db() as log:
         row = log.rows(m["run"]["run_id"])[0]
     t = raw[row["ticket_id"]]
@@ -115,7 +115,7 @@ def test_crash_mid_run_keeps_earlier_decisions(tmp_path):
 
 def test_database_unavailable_does_not_stop_run(tmp_path, monkeypatch):
     blocker = tmp_path / "file"
-    blocker.write_text("x")
+    blocker.write_text("x", encoding="utf-8")
     monkeypatch.setenv("DATABASE_URL", f"sqlite:///{blocker / 'decisions.db'}")
     m = harness.run(VAL, tmp_path / "out", limit=3, quiet=True)
     assert m["volume"]["tickets_processed"] == 3

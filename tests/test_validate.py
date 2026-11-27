@@ -15,8 +15,8 @@ from cloudserve.validate import (Validator, find_forbidden_claims, find_private_
                                  parse_verdicts, split_sentences)
 from tests.test_generate import FakeLLM, answer, by_prompt, grounding_reply
 
-REFS = json.loads((DATA_DIR / "ground_truth_responses.json").read_text())
-DOCS = json.loads((DATA_DIR / "documentation.json").read_text())
+REFS = json.loads((DATA_DIR / "ground_truth_responses.json").read_text(encoding="utf-8"))
+DOCS = json.loads((DATA_DIR / "documentation.json").read_text(encoding="utf-8"))
 
 
 @pytest.fixture(scope="module")
@@ -229,7 +229,7 @@ def test_t19_checks_on_every_generated_answer_in_harness(tmp_path, retriever):
     from tests.test_generate import _cite_first_supplied
     p = _pipe(tmp_path, retriever, by_prompt(_cite_first_supplied))
     m = harness.run(DATA_DIR / "validation_tickets.json", tmp_path / "out", quiet=True, pipeline=p)
-    log = [json.loads(l) for l in (tmp_path / "out" / "decisions.jsonl").read_text().splitlines()]
+    log = [json.loads(l) for l in (tmp_path / "out" / "decisions.jsonl").read_text(encoding="utf-8").splitlines()]
     generated = [e for e in log if e["generation"] and e["generation"]["status"] == "answered"]
     assert generated
     for e in generated:

@@ -132,7 +132,7 @@ def run_out(tmp_path_factory):
 
 def test_t20_every_escalation_has_a_complete_package(run_out):
     m, out = run_out
-    log = [json.loads(l) for l in (out / "decisions.jsonl").read_text().splitlines()]
+    log = [json.loads(l) for l in (out / "decisions.jsonl").read_text(encoding="utf-8").splitlines()]
     esc = [e for e in log if e["action"] == "escalate"]
     assert esc and all(missing_fields(e["handoff"]) == [] for e in esc)
     assert m["governance"]["escalations_with_complete_handoff"] == 1.0
@@ -149,13 +149,13 @@ def test_t20_unreadable_and_error_tickets_get_complete_packages(tmp_path):
             raise RuntimeError("boom")
 
     harness.run(src, tmp_path / "o", quiet=True, pipeline=Boom(load_settings()))
-    log = [json.loads(l) for l in (tmp_path / "o" / "decisions.jsonl").read_text().splitlines()]
+    log = [json.loads(l) for l in (tmp_path / "o" / "decisions.jsonl").read_text(encoding="utf-8").splitlines()]
     assert len(log) == 2 and all(missing_fields(e["handoff"]) == [] for e in log)
 
 
 def test_t24_queue_file_written_and_ordered(run_out):
     m, out = run_out
-    q = json.loads((out / "escalation_queue.json").read_text())
+    q = json.loads((out / "escalation_queue.json").read_text(encoding="utf-8"))
     rows = q["escalations"]
     assert len(rows) == m["volume"]["escalated"]
     rank = {"high": 0, "medium": 1, "low": 2}

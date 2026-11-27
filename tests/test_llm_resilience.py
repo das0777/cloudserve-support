@@ -170,14 +170,18 @@ def test_t27_dead_host_run_completes_and_escalates_with_cause(tmp_path):
     from evaluation import harness
     pipeline, llm = _dead_host_pipeline()
     m = harness.run(DATA_DIR / "validation_tickets.json", tmp_path, quiet=True, pipeline=pipeline)
-    log = [json.loads(l) for l in (tmp_path / "decisions.jsonl").read_text().splitlines()]
+    log = [json.loads(l) for l in (tmp_path / "decisions.jsonl").read_text(encoding="utf-8").splitlines()]
     assert len(log) == 80 and m["governance"]["log_reconciles"]
     assert m["volume"]["answered_automatically"] == 0 and m["volume"]["errors"] == 0
     tried = [e for e in log if e["route_rule"] == "thresholds_met"]
     assert tried and all(e["action"] == "escalate" and e["degraded"] for e in tried)
+    # A closed port is refused at once on Linux/macOS but usually times out on Windows;
+    # both mean the provider is unreachable.
     causes = {e["degraded"] for e in tried}
-    assert causes == {"provider connection", "provider circuit_open"}
-    assert any("could not be reached" in e["reason"] for e in tried)
+    first = causes - {"provider circuit_open"}
+    assert "provider circuit_open" in causes and len(first) == 1
+    assert first <= {"provider connection", "provider timeout"}
+    assert any("could not be reached" in e["reason"] or "timed out" in e["reason"] for e in tried)
     assert any("paused after repeated provider failures" in e["reason"] for e in tried)
     # One call used all its attempts; the breaker spared every other call (answers and
     # handoff summaries alike), and every escalation still got a complete package.
@@ -186,7 +190,7 @@ def test_t27_dead_host_run_completes_and_escalates_with_cause(tmp_path):
     esc = [e for e in log if e["action"] == "escalate"]
     assert all(e["handoff"]["summary_source"].startswith("fallback") for e in esc)
     assert m["run"]["model_calls"]["breaker_trips"] == 1
-    assert "## Model provider" in (tmp_path / "metrics.md").read_text()
+    assert "## Model provider" in (tmp_path / "metrics.md").read_text(encoding="utf-8")
 
 
 def test_grounding_provider_failure_is_degraded_not_a_content_block(tmp_path):

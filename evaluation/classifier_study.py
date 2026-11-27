@@ -153,9 +153,9 @@ def main(argv=None) -> int:
 
     out = Path(args.output)
     out.mkdir(parents=True, exist_ok=True)
-    (out / "classifier_study.json").write_text(json.dumps(results, indent=2))
+    (out / "classifier_study.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
     heads = {h: results[h] for h in HEADS}
-    (out / "classifier_study.md").write_text(render(heads))
+    (out / "classifier_study.md").write_text(render(heads), encoding="utf-8")
     for h, r in heads.items():
         bad = [row["bucket"] for row in r["calibration"] if row["within_tolerance"] is False]
         print(f"{h:<8} accuracy {r['accuracy']:.1%} (baseline {r['majority_baseline']:.1%})  "

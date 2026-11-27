@@ -54,14 +54,14 @@ def test_missing_key_raises_clear_error(monkeypatch, tmp_path):
 
 
 def test_env_example_lists_every_setting():
-    text = (REPO_ROOT / ".env.example").read_text()
+    text = (REPO_ROOT / ".env.example").read_text(encoding="utf-8")
     for key in ("OPENROUTER_API_KEY", "MODEL_NAME", "CHROMA_PATH", "DATABASE_URL",
                 "CONFIDENCE_THRESHOLD", "RETRIEVAL_TOP_K"):
         assert f"{key}=" in text
 
 
 def test_env_file_is_ignored():
-    assert ".env" in (REPO_ROOT / ".gitignore").read_text().splitlines()
+    assert ".env" in (REPO_ROOT / ".gitignore").read_text(encoding="utf-8").splitlines()
 
 
 @pytest.mark.live

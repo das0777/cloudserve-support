@@ -161,3 +161,13 @@ def test_t24_queue_file_written_and_ordered(run_out):
     rank = {"high": 0, "medium": 1, "low": 2}
     keys = [(rank[r["urgency"]], r["received_at"]) for r in rows]
     assert keys == sorted(keys)
+
+
+def test_unexpected_summary_error_falls_back_instead_of_failing(tmp_path):
+    class Broken:
+        def complete(self, system, user, max_tokens=512):
+            raise AttributeError("bug in a client")
+    w = HandoffWriter(load_settings(), llm=Broken(), cache=ResponseCache(tmp_path / "c"))
+    pkg, s = build_package(ticket=ticket(), reason="r", writer=w)
+    assert pkg["summary_source"] == "fallback (summary step failed: AttributeError)"
+    assert missing_fields(pkg) == []

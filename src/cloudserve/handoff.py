@@ -119,6 +119,10 @@ class HandoffWriter:
             out.error_kind = exc.kind
             out.source = f"fallback (model unavailable: {exc.kind})"
             return out
+        except Exception as exc:  # noqa: BLE001 - a summary must never sink the escalation
+            out.error_kind = "error"
+            out.source = f"fallback (summary step failed: {type(exc).__name__})"
+            return out
         try:
             text = raw.strip()
             start, end = text.find("{"), text.rfind("}")

@@ -22,10 +22,34 @@ produced carry a `Co-Authored-By: Claude` trailer, so `git log` shows which ones
 Not produced by the AI tool, per the course rules: the discovery findings, the problem
 statement, the evaluation interpretation and the reflection.
 
-**Owner's statement** *(to be completed by the project owner before submission: what you
-reviewed, what you changed or overrode, and which parts you can explain line by line)*:
+**Owner's statement**
 
-> [[Your statement here]]
+> I used Claude Code to write the code, tests, prompts, CI configuration and the technical
+> documents in this repository, working through the build one sprint item at a time. I set
+> the order of the work and accepted or redirected each component before it was committed.
+>
+> The design decisions that carry my judgement are recorded in `docs/decisions.md`, and I
+> made them on the evidence the tool measured, not on its recommendation alone:
+> - I confirmed section-level chunking with one result per article and a 0.30 relevance
+>   floor (D-06, D-07).
+> - I accepted a calibration criterion that allows under-confidence but not over-confidence,
+>   instead of the stricter per-bucket rule first written in the prompt library (T-04, D-08).
+> - I extended the always-escalate policy beyond the four labelled intents to data residency
+>   and billing disputes, knowing the labels disagree on most of those tickets and that it
+>   costs automatic answers and raises the escalation rate (D-11).
+> - When the course's default free model stopped being free, I chose Nemotron 3.5 Super
+>   (free) over paying for the original model, accepting much higher latency (D-18).
+> - After the first full validation run, I chose to refine the answer and grounding prompts
+>   and re-run rather than keep the baseline, and I kept both runs as before-and-after
+>   evidence (D-20).
+> - I chose to rewrite the repository history before publishing, to remove fake key-shaped
+>   test values.
+>
+> Decisions still marked "provisional" in `docs/decisions.md` (including the routing
+> thresholds) are the tool's proposals that I have not yet confirmed.
+>
+> The discovery findings, problem statement, evaluation interpretation and reflection in my
+> report are my own writing.
 
 ## Third-party material
 
